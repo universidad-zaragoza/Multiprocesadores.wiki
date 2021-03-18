@@ -29,8 +29,11 @@ Los programas OpenMP de las prácticas 4 y 5 se compilarán y ejecutarán en el 
 Se accede a la máquina mediante ssh al nombre `pilgor.cps.unizar.es` 
 
 # 3. Estudio teórico-práctico de OpenMP
-A continuación se presenta un estudio de OpenMP que se basa en el publicado por el National Energy Research Scientific Computing Center (NERSC) [[4]](#4). Es un buen material para comprender tanto los modelos de programación y ejecución como las directivas básicas de OpenMP1.
-3.1. Modelo de ejecución
+
+A continuación se presenta un estudio de OpenMP que se basa en el publicado por el National Energy Research Scientific Computing Center (NERSC) [[4]](#4). Es un buen material para comprender tanto los modelos de programación y ejecución como las directivas básicas de OpenMP.
+
+## 3.1. Modelo de ejecución
+
 El API de OpenMP usa el modelo fork-join de ejecución paralela (ver Figura 1). Un programa OpenMP comienza con un único thread, llamado master thread, que ejecuta el código de forma secuencial. Cuando el master thread se encuentra con una directiva OpenMP que indica el comienzo de una región paralela, crea un equipo (team) de threads y se convierte en el masterdel nuevo equipo. Las instrucciones del programa dentro de la región paralela son ejecutadas en paralelo por cada thread del equipo. Al finalizar la región paralela, los threads del equipo se sincronizan y sólo el masterthread continúa con la ejecución del programa.
 Figura 1Modelo de ejecución de OpenMP.
 El número de threads creados al entrar en una región paralela puede controlarse por medio de una variable de entorno o por una función llamada desde el programa. Dentro de una región paralela puede definirse otra región paralela anidada en la cual cada thread de la región original se convierte en el master
