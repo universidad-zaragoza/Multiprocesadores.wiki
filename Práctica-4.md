@@ -13,24 +13,23 @@ El objetivo de esta práctica es presentar OpenMP, un modelo de programación pa
 # 1. OpenMP
 OpenMP [[3]](#3) es un modelo portable de programación de aplicaciones paralelas en arquitecturas de memoria compartida. Ofrece a los programadores una versátil interfaz para el desarrollo de aplicaciones que se pueden ejecutar en plataformas que varían desde los computadores de sobremesa hasta los supercomputadores.
 La interfaz de programación de aplicación (API) en OpenMP soporta programación paralela de memoria compartida en Fortran y C/C++. Diferentes sistemas operativos soportan programas OpenMP (UNIX, Linux, Windows ...).
-En la documentación se incluye un extracto de la especificación de la API de OpenMP (versión 3.0, para C/C++ y Fortran) [5].
+En la documentación se incluye un extracto de la especificación de la API de OpenMP (versión 3.0, para C/C++ y Fortran) [[5]](#5).
 
-2. Entorno de trabajo
-Los programas OpenMP de las prácticas 4 y 5 se compilarán y ejecutarán en el cluster de prácticas del Departamento de Informática e Ingeniería de Sistemas (DIIS), compuesto por dos máquinas idénticas llamadas hendrix01 y hendrix02. Se trata de dos servidores Sun Enterprise-T5120 con las siguientes características:
-•Procesador UltraSPARC-T21 de 4 núcleos2, cada uno capaz de ejecutar 8 threads3. Su frecuencia es de 1165 MHz, y tiene 4MB de L2 compartida.
-•Memoria RAM: 4 GB
+# 2. Entorno de trabajo
+Los programas OpenMP de las prácticas 4 y 5 se compilarán y ejecutarán en el servidor de prácticas del Departamento de Informática e Ingeniería de Sistemas (DIIS), con nombre *pilgor*. Esta plataforma cuenta con dos procesadores Kunpeng de 48 cores cada uno:
 
-Disco duro: 2 x 136 GB
-•Sistema operativo: Solaris 10 (SunOS 5.10)
-•Sun Studio 12 Collection: compiladores C, C++, Fortran y herramientas de desarrollo, depuración y optimización. Su documentación puede consultarse en el siguiente enlace:
-http://docs.oracle.com/cd/E19205-01/index.html
-Se accede a las máquinas mediante ssh (usando putty en windows), bien conectándose explícitamante a una de las dos (hendrix01 o hendrix02) o bien a hendrix-ssh (lo que conecta a una de las dos aleatoriamente). También puede especificarse hendrix a secas.
-En el siguiente enlace puede encontrarse información más detallada del cluster:
-http://diis.unizar.es/WebEstudiantes/hendrix/intro.html
-En caso de problemas de compilación o ejecución, o si se quiere conocer más detalles, consultar la guía del usuario del API de OpenMP (Sun Studio 12: OpenMP API User’s Guide):
-http://docs.oracle.com/cd/E19205-01/819-5270/
-3. Estudio teórico-práctico de OpenMP
-A continuación se presenta un estudio de OpenMP que se basa en el publicado por el National Energy Research Scientific Computing Center (NERSC) [4]. Es un buen material para comprender tanto los modelos de programación y ejecución como las directivas básicas de OpenMP1.
+`pilgor - Huawei TaiShan 200 (Model 2280)`
+
+`Linux 4.18.0-147.el8.aarch64 aarch64 GNU/Linux CentOS Linux 8.1.1911`
+
+`CPU: 2xKunpeng 920-4826 48c 2.6 GHz L2 24MB L3 48MB, RAM: 320 GB` 
+
+`$prompt> lscpu //probar este comando para ver mas detalles`
+
+Se accede a la máquina mediante ssh al nombre `pilgor.cps.unizar.es` 
+
+# 3. Estudio teórico-práctico de OpenMP
+A continuación se presenta un estudio de OpenMP que se basa en el publicado por el National Energy Research Scientific Computing Center (NERSC) [[4]](#4). Es un buen material para comprender tanto los modelos de programación y ejecución como las directivas básicas de OpenMP1.
 3.1. Modelo de ejecución
 El API de OpenMP usa el modelo fork-join de ejecución paralela (ver Figura 1). Un programa OpenMP comienza con un único thread, llamado master thread, que ejecuta el código de forma secuencial. Cuando el master thread se encuentra con una directiva OpenMP que indica el comienzo de una región paralela, crea un equipo (team) de threads y se convierte en el masterdel nuevo equipo. Las instrucciones del programa dentro de la región paralela son ejecutadas en paralelo por cada thread del equipo. Al finalizar la región paralela, los threads del equipo se sincronizan y sólo el masterthread continúa con la ejecución del programa.
 Figura 1Modelo de ejecución de OpenMP.
@@ -574,13 +573,16 @@ Técnicas de análisis y transformación de código para la vectorización y ext
 [2]William Blume, Ramon Doallo, Rudolf Eigenmann, John Grout, Jay Hoeflinger, Thomas Lawrence, Jaejin Lee, David Padua, Yunheung Paek, Bill Pottenger, Lawrence Rauchwerger, and Peng Tu. "Advanced Program Restructuring for High-Performance Computers with Polaris", (short version of this paper was published in IEEE Computer, December 1996, pp 78-82)
 23
 Resumen de técnicas para la extracción automática de paralelismo.
-[3]Sitio web oficial de OpenMP: <http://www.openmp.org>
-[4]Tutorial de OpenMP: <http://www.nersc.gov/nusers/help/tutorials/openmp/>.
-[5]API de OpenMP (versión 3.0): <http://openmp.org/wp/openmp-specifications/>
 [6]Sun Studio 12 OpenMP API User’s Guide: <http://docs.oracle.com/cd/E19205-01/819-5270/>
 
 
 
 # Bibliografía
-<a id="3">[1]</a> 
+<a id="3">[3]</a> 
 Sitio web oficial de OpenMP: <http://www.openmp.org>
+
+<a id="4">[4]</a> 
+Tutorial de OpenMP: <http://www.nersc.gov/nusers/help/tutorials/openmp/>
+
+<a id="5">[5]</a> 
+API de OpenMP (versión 3.0): <http://openmp.org/wp/openmp-specifications/>
