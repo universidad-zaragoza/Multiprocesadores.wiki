@@ -34,24 +34,34 @@ A continuación se presenta un estudio de OpenMP que se basa en el publicado por
 
 ## 3.1. Modelo de ejecución
 
-El API de OpenMP usa el modelo fork-join de ejecución paralela (ver Figura 1). Un programa OpenMP comienza con un único thread, llamado master thread, que ejecuta el código de forma secuencial. Cuando el master thread se encuentra con una directiva OpenMP que indica el comienzo de una región paralela, crea un equipo (team) de threads y se convierte en el masterdel nuevo equipo. Las instrucciones del programa dentro de la región paralela son ejecutadas en paralelo por cada thread del equipo. Al finalizar la región paralela, los threads del equipo se sincronizan y sólo el masterthread continúa con la ejecución del programa.
-Figura 1Modelo de ejecución de OpenMP.
-El número de threads creados al entrar en una región paralela puede controlarse por medio de una variable de entorno o por una función llamada desde el programa. Dentro de una región paralela puede definirse otra región paralela anidada en la cual cada thread de la región original se convierte en el master
+El API de OpenMP usa el modelo fork-join de ejecución paralela (ver Figura 1) . Un programa OpenMP comienza con un único thread, llamado master thread, que ejecuta el código de forma secuencial. Cuando el master thread se encuentra con una directiva OpenMP que indica el comienzo de una región paralela, crea un equipo (team) de threads y se convierte en el master thread del nuevo equipo. Las instrucciones del programa dentro de la región paralela son ejecutadas en paralelo por cada thread del equipo. Al finalizar la región paralela, los threads del equipo se sincronizan y sólo el master thread continúa con la ejecución del programa.
 
+![fork-join](https://user-images.githubusercontent.com/26439519/112525496-3b5af580-8da1-11eb-80af-71586e66d26b.gif)
+Figura 1. Modelo de ejecución de OpenMP.
 
-de su propio equipo de threads. El grado de paralelismo de un código OpenMP depende del propio código, del número de procesadores y del sistema operativo. En ningún caso se garantiza que cada thread se ejecute en un procesador diferente.
+El número de threads creados al entrar en una región paralela puede controlarse por medio de una variable de entorno o por una función llamada desde el programa. Dentro de una región paralela puede definirse otra región paralela anidada en la cual cada thread de la región original se convierte en el master de su propio equipo de threads. El grado de paralelismo de un código OpenMP depende del propio código, del número de procesadores y del sistema operativo. En ningún caso se garantiza que cada thread se ejecute en un procesador diferente.
 Las directivas OpenMP, que tienen forma de comentarios Fortran o C/C++, se insertan en puntos clave del código fuente. En caso de que el compilador reconozca las directivas, generará el código necesario para paralelizar la región de código especificada.
-3.2. Ejemplos
+
+## 3.2. Ejemplos
+
 Los programas que contiene el estudio (Fortran en su mayoría, alguno en C), junto con varios scripts con órdenes de compilación y ejecución están en Moodle y en:
-hendrix://home/chus/pub_code/p41.tar.gz
+** ARRGLAR ESTE LINK hendrix://home/chus/pub_code/p41.tar.gz**
+
+
 Las órdenes para copiar este fichero en vuestro $HOME, descomprimirlo y desagruparlo son:
-cp /home/chus/pub_code/p41.tar.gz $HOME
+
+** ARRGLAR ESTOS COMANDOS cp /home/chus/pub_code/p41.tar.gz $HOME
 gunzip p41.tar.gz
-tar xvf p41.tar
+tar xvf p41.tar **
+
 En general, para cada programa se realizarán las siguientes acciones:
-•Compilar con y sin soporte OpenMP (scripts compfomp.sh y compfnoomp.sh, echar un vistazo a las opciones de compilación).
-•Ejecutar la versión OpenMP y analizar aspectos de su ejecución (cómo se reparten las iteraciones de los bucles entre los threads, la ejecución de las distintas secciones de código ...). Es interesante ejecutar cada programa varias veces o variar el número de threads OpenMP (scriptejecuta.sh, dependiendo del shell que uses, igual tienes que modificarlo). Si es posible, ejecuta también la versión no-OpenMP y compara su salida con la versión OpenMP.
-3.3. Directiva parallel
+
+* Compilar con y sin soporte OpenMP (scripts compfomp.sh y compfnoomp.sh, echar un vistazo a las opciones de compilación).
+
+* Ejecutar la versión OpenMP y analizar aspectos de su ejecución (cómo se reparten las iteraciones de los bucles entre los threads, la ejecución de las distintas secciones de código ...). Es interesante ejecutar cada programa varias veces o variar el número de threads OpenMP (scriptejecuta.sh, dependiendo del shell que uses, igual tienes que modificarlo). Si es posible, ejecuta también la versión no-OpenMP y compara su salida con la versión OpenMP.
+
+## 3.3. Directiva _`parallel`_
+
 La directiva parallel define el inicio de una región paralela. Cuando el master thread se encuentra con esta directiva arranca un equipo de threads (fork) y cada uno de ellos ejecuta el code block. Al finalizar la región paralela (end parallel), los threads del equipo se sincronizan y sólo el masterthread continúa con la ejecución del programa (join).!$OMP PARALLEL [clause]
 code block
 !$OMP END PARALLEL
