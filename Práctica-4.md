@@ -60,16 +60,46 @@ En general, para cada programa se realizarán las siguientes acciones:
 
 * Ejecutar la versión OpenMP y analizar aspectos de su ejecución (cómo se reparten las iteraciones de los bucles entre los threads, la ejecución de las distintas secciones de código ...). Es interesante ejecutar cada programa varias veces o variar el número de threads OpenMP (scriptejecuta.sh, dependiendo del shell que uses, igual tienes que modificarlo). Si es posible, ejecuta también la versión no-OpenMP y compara su salida con la versión OpenMP.
 
-## 3.3. Directiva _`parallel`_
+## 3.3. Directiva `parallel`
 
-La directiva parallel define el inicio de una región paralela. Cuando el master thread se encuentra con esta directiva arranca un equipo de threads (fork) y cada uno de ellos ejecuta el code block. Al finalizar la región paralela (end parallel), los threads del equipo se sincronizan y sólo el masterthread continúa con la ejecución del programa (join).!$OMP PARALLEL [clause]
-code block
-!$OMP END PARALLEL
-Entre otros aspectos, clause permite especificar si las variables de la región paralela serán privadas para cada thread o compartidas por el equipo.
-Es importante recalcar que todo el código de la región paralela se ejecuta por cada uno de los threads del equipo, a menos que otra directiva OpenMP especifique lo contrario. Por ejemplo, un bucle que se encuentre dentro de una región paralela se ejecutará al completo (de forma redundante)
+La directiva parallel define el inicio de una región paralela. Cuando el master thread se encuentra con esta directiva arranca un equipo de threads (fork) y cada uno de ellos ejecuta el code block. Al finalizar la región paralela (end parallel), los threads del equipo se sincronizan y sólo el masterthread continúa con la ejecución del programa (join).
 
-por cada thread a menos que se inserte una directiva do antes del bucle. Es necesaria una directiva dosi se desea que las iteraciones de un bucle se repartan entre los threads de un equipo.
-El siguiente código Fortran muestra un ejemplo de uso de la directiva parallel!Filename: parallel.f90
+```cpp
+#include <omph>
+
+void main(){
+  ...
+  #pragma omp parallel [clause [clause [clause ... ]]]
+  {
+    // code block
+  }
+  ...
+}
+```
+
+Entre otros aspectos, ```clause``` permite especificar si las variables de la región paralela serán privadas para cada thread o compartidas por el equipo.
+
+Es importante recalcar que todo el código de la región paralela se ejecuta por cada uno de los threads del equipo, a menos que otra directiva OpenMP especifique lo contrario. Véase el siguiente ejemplo:
+
+```cpp
+#include <iostream>
+#include <omp>
+int main()
+{
+    #pragma omp parallel
+    {
+        std::cout << "Hello " << omp_get_thread_num() << " ";
+        std::cout zz "World " << omp_get_thread_num() << std::endl;
+    }
+    return 0;
+}
+```
+
+Asi pues, un bucle que se encuentre dentro de una región paralela se ejecutará al completo (de forma redundante) por cada thread a menos que se inserte una directiva ```for``` antes del bucle. Es necesaria una directiva ```for``` si se desea que las iteraciones de un bucle se repartan entre los threads de un equipo.
+
+El siguiente código C++ muestra un ejemplo de uso de la directiva ```parallel```:
+
+!Filename: parallel.f90
 PROGRAM PARALLEL
 IMPLICIT NONE
 INTEGER I
