@@ -581,85 +581,71 @@ int main(void){
 ```
 
 ## 3.10. Directiva flush
-La directiva flush marca un punto de sincronización donde se requiere una visión consistente de memoria. La lista de argumentos contiene las variables que deben ser enviadas (flush) a memoria para evitar realizar esa tarea con todas las variables del código.!$OMP FLUSH(list)
+La directiva flush marca un punto de sincronización donde se requiere una visión consistente de memoria. La lista de argumentos contiene las variables que deben ser enviadas (flush) a memoria para evitar realizar esa tarea con todas las variables del código.
+```cpp
+#pragma omp flush [memory-order-clause] [(list)] new-line
+```
 
 ## 3.11. Directiva atomic
-La directiva atomic asegura que una dirección específica de memoria sea actualizada atómica
+La directiva atomic asegura que una dirección específica de memoria sea actualizada atómicamente, evitando así su exposición a múltiples escrituras por parte de distintos threads.
 
-mente, evitando así su exposición a múltiples escrituras por parte de distintos threads.!$OMP ATOMIC
-Compila, ejecuta con 4 threads y observa la salida del programa density.f90..!Filename: density.f
-PROGRAM DENSITY
-IMPLICIT NONE
-INTEGER, PARAMETER:: NBINS=10
-INTEGER, PARAMETER:: NPARTICLES=100000
-REAL:: XMIN, XMAX, MAXMASS, MINMASS
-REAL, DIMENSION(NPARTICLES):: X_LOCATION, PARTICLE_MASS
-INTEGER, DIMENSION(NPARTICLES):: BIN
-REAL, DIMENSION(NBINS):: GRID_MASS, GRID_DENSITY
-INTEGER, DIMENSION(NBINS):: GRID_N
-REAL:: DX,DXINV,TOTAL_MASS,CHECK_MASS
-INTEGER:: I, CHECK_N, XMAX_LOC(1)
-GRID_MASS=0.0
-TOTAL_MASS=0.0
-GRID_N=0
-CHECK_MASS=0.0
-CHECK_N=0
-! Initialize particle positions and masses
-CALL RANDOM_NUMBER(PARTICLE_MASS)
-CALL RANDOM_NUMBER(X_LOCATION)
-MAXMASS = MAXVAL(PARTICLE_MASS)
-MINMASS = MINVAL(PARTICLE_MASS)
-XMAX = MAXVAL(X_LOCATION)
-XMIN = MINVAL(X_LOCATION)
-PRINT *, 'MINMASS =',MINMASS,' MAXMASS = ',MAXMASS
-PRINT *, 'XMIN =',XMIN,' XMAX = ',XMAX
-! Grid Spacing (and inverse)
-DX = (XMAX-XMIN) / FLOAT(NBINS)
-DXINV = 1/DX
+```cpp
+#pragma omp atomic [clause[[[,] clause] ... ] [,]] atomic-clause
+  [[,] clause [[[,] clause] ... ]] new-line
+  expression-stmt
+```
 
-!$OMP PARALLEL DEFAULT(SHARED) PRIVATE(I) REDUCTION(+:TOTAL_MASS)
-!$OMP DO
-DO I = 1, NPARTICLES
-IF (I==XMAX_LOC(1)) THEN
-BIN(I) = NBINS
-ELSE
-BIN(I) = 1 + ( (X_LOCATION(I)-XMIN) * DXINV )
-END IF
-IF(BIN(I) < 1 .OR. BIN(I) > NBINS) THEN
-! Off Grid!
-PRINT *, 'ERROR: BIN =',BIN(I),' X =',X_LOCATION(I)
-ELSE
-!$OMP ATOMIC
-GRID_MASS(BIN(I)) = GRID_MASS(BIN(I)) &
-+ PARTICLE_MASS(I)
-!$OMP ATOMIC
-GRID_N(BIN(I)) = GRID_N(BIN(I)) + 1
-TOTAL_MASS = TOTAL_MASS + PARTICLE_MASS(I)
-END IF
-END DO
-!$OMP END DO
-!$OMP END PARALLEL
-DO I=1, NBINS
-GRID_DENSITY(I) = GRID_MASS(I) * DXINV
-END DO
-PRINT *, 'Total Particles =',NPARTICLES
-PRINT *, 'Total Mass =',TOTAL_MASS
-DO I=1,NBINS
-PRINT *, 'DENSITY(',I,' ) =',GRID_DENSITY(I),' &
-&MASS(',I,' ) =',GRID_MASS(I)
-END DO
-! Check for consistency
-DO I=1,NBINS
-CHECK_MASS = CHECK_MASS + GRID_MASS(I)
-CHECK_N = CHECK_N + GRID_N(I)
-END DO
+Compila, ejecuta con 4 threads y observa la salida del programa histogram.cpp.
 
-PRINT *, 'Particles on Grid =', CHECK_N
-PRINT *, 'Total Mass on Grid =', CHECK_MASS
-END PROGRAM DENSITY
-17
-Sin las directivas atomic, varios threads podrían tratar de actualizar la variable GRID_MASS al mismo tiempo, causando resultados erróneos. Si se vuelve a ejecutar el programa puede observarse que los valores de GRID_MASS y CHECK_MASS difieren respecto a la primera ejecución. Esto es debido a que las sumas de números de coma flotante no son completamente asociativas. Recompila y reejecuta el código tras comentar las directivas atomic. Observa como falla la conservación de partículas.
-3.12. Directiva ordered
+```cpp
+/* histogram.cpp */
+#include <omp>
+#include <iostream>
+#include <random>
+
+const unsigned int DIM = 100000;
+int A[DIM];
+int histogram[10]={0,0,0,0,0,0,0,0,0,0};
+int histogram2[10]={0,0,0,0,0,0,0,0,0,0};
+
+int main(void){
+  int l,i;
+  int nthreads, tnumber;
+
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(1,10); //Configuración del espacio de de generación
+
+  for (int n = 0; n < DIM; ++n) {
+    A[n] = dis(gen);
+  }
+
+  #pragma omp parallel for
+  {
+    for(i=0; i<DIM; i++){
+      #pragma omp atomic
+        histogram[A[i]]++;
+    }
+  }
+
+  for (i = 0; i < DIM; i++){
+    histogram2[A[i]]++;
+  }
+
+  for (i = 0; i < 10; i++){
+    std::cout << histogram[i] << " - " << histogram2[i];
+    if (histgram[i] != histogram2[i])
+      std::cout << " ERROR";
+    std::cout << std:endl;
+  }
+}
+```
+
+
+Sin las directivas atomic, varios threads podrían tratar de actualizar la variable `histogram` al mismo tiempo, causando resultados erróneos.  Recompila y reejecuta el código tras comentar la directiva atomic. Observa como falla el calculo del histograma.
+
+## 3.12. Directiva ordered
 El código de un bucle asociado a una directiva ordered se ejecuta en el mismo orden que lo haría si las iteraciones se ejecutaran de forma secuencial. La directiva ordered sólo puede aparecer en el contexto de una directiva do o parallel do. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva ordered.!$OMP ORDERED
 block
 !$OMP END ORDERED
