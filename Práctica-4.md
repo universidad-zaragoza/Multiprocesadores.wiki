@@ -419,56 +419,12 @@ Compila el programa sections.cpp. Ejecútalo con 1, 2, 4 y 8 threads y observa s
 #include <omp>
 #include <iostream>
 
-int main(void){
-  int tnumber;
-
-  #pragma omp sections{
-    #pragam omp section
-    {
-      tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 1 ejecutada por el thread " << tnumber << std::endl;
-    }
-    #pragam omp section
-    {
-      tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 2 ejecutada por el thread " << tnumber << std::endl;
-    }
-    #pragam omp section
-    {
-      tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 3 ejecutada por el thread " << tnumber << std::endl;
-    }
-    #pragam omp section
-    {
-      tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 4 ejecutada por el thread " << tnumber << std::endl;
-    }
-  }
-}
-```
-
-## 3.7. Directiva single
-
-La directiva single especifica que el código asociado debe ejecutarse solamente por un thread del equipo. Los threads que no ejecutan el código indicado por la directiva single deben esperar en la directiva end single a menos que se especifique nowait. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva single.
-```cpp
-#pragma omp single [clause[ [,] clause] ... ] new-line
- structured-block
-```
-
-Compila, ejecuta con 4 threads y observa la salida del programa single.cpp. Los ficheros fort.10, fort.11 y fort.12 tienen contienen 12 valores (1.0).
-
-```cpp
-/* single.cpp */
-#include <omp>
-#include <iostream>
-#include <ifstream>
 
 const unsigned int DIM = 12;
-double A[DIM], B[DIM], C[DIM], D[DIM];
+double A[DIM], B[DIM], C[DIM], D[DIM]
 
 int main(void){
   int tnumber;
-
   #pragma omp sections{
     #pragma omp section
     {
@@ -491,75 +447,143 @@ int main(void){
       std::cout << "Esta es la sección 4 ejecutada por el thread " << tnumber << std::endl;
     }
   }
+
 }
 ```
 
+## 3.7. Directiva single
 
+La directiva single especifica que el código asociado debe ejecutarse solamente por un thread del equipo. Los threads que no ejecutan el código indicado por la directiva single deben esperar en la directiva end single a menos que se especifique nowait. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva single.
+```cpp
+#pragma omp single [clause[ [,] clause] ... ] new-line
+ structured-block
+```
 
-!Filename: single.f90
-PROGRAM SINGLE
-IMPLICIT NONE
-INTEGER, PARAMETER:: N=12
-REAL, DIMENSION(N):: A,B,C,D
-INTEGER:: I
-REAL:: SUMMED
-!$OMP PARALLEL SHARED(A,B,C,D) PRIVATE(I)
-!***** Reading files fort.10, fort.11, fort.12 in parallel
-!$OMP SECTIONS
+Compila, ejecuta con 4 threads y observa la salida del programa single.cpp. 
 
-!$OMP SECTION
-READ(10,*) (A(I),I=1,N)
-!$OMP SECTION
-READ(11,*) (B(I),I=1,N)
-!$OMP SECTION
-READ(12,*) (C(I),I=1,N)
-!$OMP END SECTIONS
-!$OMP SINGLE
-SUMMED = SUM(A) + SUM(B) + SUM(C)
-PRINT *, "Sum of A+B+C=",SUMMED
-!$OMP END SINGLE
-!$OMP DO SCHEDULE(STATIC,4)
-DO I=1,N
-D(I) = A(I) + B(I)*C(I)
-END DO
-!$OMP END DO
-!$OMP END PARALLEL
-PRINT *, "The values of D are", D
-END PROGRAM SINGLE
-13
-3.8. Directiva master
-El código asociado a la directiva master es ejecutado solamente por el thread maestro de un equipo. No hay barreras a la entrada o salida de la dicha sección de código. No está permitido saltar al exterior desde un bloque de código ligado a la directiva master.!$OMP MASTER
-block
-!$OMP END MASTER
-3.9. Directiva barrier
-La directiva barrier sincroniza todos los threads de un equipo. Cuando un thread se encuentra con esta directiva, espera hasta que el resto de threads haya llegado a ese punto.!$OMP BARRIER
-Compila, ejecuta con 4 threads y observa la salida del programa barrier.f90. Repite el mismo proceso tras comentar la línea !$OMP BARRIER.
-!Filename: barrier.f90
-PROGRAM ABARRIER
-IMPLICIT NONE
-INTEGER:: L
-INTEGER:: nthreads, OMP_GET_NUM_THREADS
-INTEGER:: tnumber, OMP_GET_THREAD_NUM
-!$OMP PARALLEL SHARED(L) PRIVATE(nthreads,tnumber)
-nthreads = OMP_GET_NUM_THREADS()
-tnumber = OMP_GET_THREAD_NUM()
-!$OMP MASTER
-PRINT *, ' Enter a value for L'
-READ(5,*) L
-!$OMP END MASTER
-!$OMP BARRIER
-!$OMP CRITICAL
-PRINT *, ' My thread number =',tnumber
-PRINT *, ' Number of threads =',nthreads
-PRINT *, ' Value of L =',L
-PRINT *, ''
-!$OMP END CRITICAL
-!$OMP END PARALLEL
-END PROGRAM ABARRIER
-14
-3.10. Directiva flush
+```cpp
+/* single.cpp */
+#include <omp>
+#include <iostream>
+#include <ifstream>
+
+const unsigned int DIM = 12;
+double A[DIM], B[DIM], C[DIM], D[DIM];
+
+int main(void){
+  int tnumber;
+  double summed = 0.0;
+
+  #pragma omp sections{
+    #pragma omp section
+    {
+      for (int i; i < DIM; i++){
+        A[i] = 1.0;
+      }
+    }
+    #pragma omp section
+    {
+      for (int i; i < DIM; i++){
+        B[i] = 1.0;
+      }
+    }
+    #pragma omp section
+    {
+      for (int i; i < DIM; i++){
+        C[i] = 1.0;
+      }
+    }
+    #pragma omp section
+    {
+      for (int i; i < DIM; i++){
+        D[i] = 1.0;
+      }
+    }
+  }
+
+  #pragma omp single
+  {
+    double ra=0.0, rb=0.0, rc=0.0;
+    for (int i=0; i < DIM; i++){
+      ra += A[i];
+      rb += B[i];
+      rc += C[i];
+    }
+    summed = ra + rb + rc;
+    std::cout << "Resultado de la suma es: " << summed << std::endl;
+  }
+
+  #pragma omp parallel for schedule(static, 4)
+  {
+    for (int i = 0; i < DIM; i++){
+      D[i] =  A[i] + B[i] * C[i];
+    }
+  }
+
+  for (int i = 0; i < DIM; i++){
+    std::cout << "D[" << i << "]="<< D[i] << std::endl;
+  }
+  
+}
+```
+
+## 3.8. Directiva master
+El código asociado a la directiva master es ejecutado solamente por el thread maestro de un equipo. No hay barreras a la entrada o salida de la dicha sección de código. No está permitido saltar al exterior desde un bloque de código ligado a la directiva master.
+
+```cpp
+#pragma omp master new-line
+  structured-block
+```
+
+## 3.9. Directiva barrier
+
+La directiva barrier sincroniza todos los threads de un equipo. Cuando un thread se encuentra con esta directiva, espera hasta que el resto de threads haya llegado a ese punto.
+
+```cpp
+#pragma omp barrier new-line
+```
+
+Compila, ejecuta con 4 threads y observa la salida del programa barrier.cpp. Repite el mismo proceso tras comentar la línea `#pragma omp barrier`.
+
+```cpp
+/* barrier.cpp */
+#include <omp>
+#include <iostream>
+
+const unsigned int DIM = 12;
+double A[DIM], B[DIM], C[DIM], D[DIM];
+
+int main(void){
+  int l;
+  int nthreads, tnumber;
+
+  #pragma omp parallel shared (l) private(nthreads, tnumber)
+  {
+    nthreads = omp_get_num_threads();
+    tnumber  = omp_get_thread_num();
+    
+    #pragma omp master
+    {
+      std::cout << "Escribe un valor:" << std::endl;
+      std::cin >> l;
+    }
+
+    #pragma omp barrier
+
+    #pragma omp critical
+    {
+      std::cout << "Mi numero de thread es: " << tnumber << std::endl;
+      std::cout << "Numero de threads: " << nthreads << std::endl;
+      std::cout << "Valor de L es: " << l << std::endl;
+    }
+  }  
+}
+```
+
+## 3.10. Directiva flush
 La directiva flush marca un punto de sincronización donde se requiere una visión consistente de memoria. La lista de argumentos contiene las variables que deben ser enviadas (flush) a memoria para evitar realizar esa tarea con todas las variables del código.!$OMP FLUSH(list)
-3.11. Directiva atomic
+
+## 3.11. Directiva atomic
 La directiva atomic asegura que una dirección específica de memoria sea actualizada atómica
 
 mente, evitando así su exposición a múltiples escrituras por parte de distintos threads.!$OMP ATOMIC
