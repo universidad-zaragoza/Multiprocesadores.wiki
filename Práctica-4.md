@@ -250,47 +250,79 @@ La directiva for especifica que las iteraciones del bucle (for) que se encuentra
 
 Entre otros aspectos, las cláusulas permiten especificar si las variables del bucle serán privadas o compartidas, operaciones de reducción (Especificación OpenMP. Sección 2.9.2 [[5]](#5)). También puede controlarse la forma de repartir las iteraciones del bucle entre los threads:
 
-* `schedule(STATIC[,chunk])`: las iteraciones se dividen en bloques del tamaño especificado por chunk. Los bloques de iteraciones se asignan a los threads según el algoritmo round-robin.
-* schedule(DYNAMIC[,chunk]): las iteraciones se dividen en bloques del tamaño especificado por chunk. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
-* schedule(GUIDED,chunk): las iteraciones se dividen en bloques cuyo tamaño decrece de forma exponencial, siendo chunk el tamaño más pequeño. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
+* `schedule(static[,chunk])`: las iteraciones se dividen en bloques del tamaño especificado por chunk. Los bloques de iteraciones se asignan a los threads según el algoritmo round-robin.
+* `schedule(dynamic[,chunk])`: las iteraciones se dividen en bloques del tamaño especificado por chunk. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
+* `schedule(guided[,chunk])`: las iteraciones se dividen en bloques cuyo tamaño decrece de forma exponencial, siendo chunk el tamaño más pequeño. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
+* `schedule(runtime)`: la planificación se retrasa hasta tiempo de ejecución. El tipo de planificación y el tamaño del bloque de iteraciones puede configurarse mediante la variable de entorno OMP_SCHEDULE. Algunos ejemplos para esta variable son:
+```shell
+setenv OMP_SCHEDULE "guided,4"
+setenv OMP_SCHEDULE "dynamic"
+setenv OMP_SCHEDULE "nonmonotonic:dynamic,4"
+```
+Compila el código fordir.cpp. Ejecútalo con 2 threads y analiza la salida. Verifica que las iteraciones del bucle se han repartido entre los 2 threads de la forma especificada en el código.
 
-•SCHEDULE(RUNTIME): la planificación se retrasa hasta tiempo de ejecución. El tipo de planificación y el tamaño del bloque de iteraciones puede configurarse mediante la variable de entorno OMP_SCHEDULE.
+```cpp
+/* fordir.cpp */
+#include <omp>
+#include <iostream>
+#include <random>
+#include <algorithm>
 
-Para el resto de clauslular ver el (Especificación OpenMP. Sección 2.9.2 [[5]](#5))
 
-Compila el código dodir.f90. Ejecútalo con 2 threads y analiza la salida. Verifica que las iteraciones del bucle se han repartido entre los 2 threads de la forma especificada en el código.!Filename: dodir.f90
-PROGRAM DODIR
-IMPLICIT NONE
-INTEGER I,L
-INTEGER, PARAMETER:: DIM=16
-REAL A(DIM),B(DIM),S
-INTEGER nthreads,tnumber
-INTEGER OMP_GET_NUM_THREADS,OMP_GET_THREAD_NUM
-CALL RANDOM_NUMBER(A)
-CALL RANDOM_NUMBER(B)
-!$OMP PARALLEL DEFAULT(PRIVATE) SHARED(A,B)
-!$OMP DO SCHEDULE(STATIC,4)
-DO I=2,DIM
-B(I) = ( A(I) - A(I-1) ) / 2.0
-nthreads=OMP_GET_NUM_THREADS()
-tnumber=OMP_GET_THREAD_NUM()
-print *, "Thread",tnumber," of",nthreads," has I=",I
-END DO
-!$OMP END DO
-!$OMP END PARALLEL
-S=MAXVAL(B)
-L=MAXLOC(B,1)
-PRINT *, "Maximum gradient: ",S," at location:",L
-END PROGRAM DODIR
+unsigned const int DIM = 16;
+double A[DIM], B[DIM], s;
+
+
+int main(void){
+  int i,l;
+  int nthreads, tnumber;
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (int n = 0; n < DIM; ++n) {
+    A[n] = dis(gen);
+    B[n] = dis(gen);
+  }
+
+  #pragma omp parallel default (private) shared(A,B)
+  {
+    #pragma omp for schedule (static,4)
+    {
+      for (int n = 2; n <= DIM; n++){
+        B[n] = (A[n] - A[n-1]) / 2.0;
+        nthreads = omp_get_num_threads();
+        tnumber = omp_get_thread_num();
+        std::cout << "Thread" << tnumber << " de " << nthreads << " tiene N=" << n << std::endl;
+      } 
+    }
+  }
+
+  s = *std::max_element(B, B+DIM);
+  l = std::max_element(B, B+DIM);
+  
+  std::cout << "Máximo gradiente: " << s << " posicion: " << l << std::endl;
+
+}
+```
+
+
+
 La siguiente tarea es modificar el tamaño de los bloques de iteraciones (chunks) que se reparten a los threads. Observa que efectivamente cambia la asignación de iteraciones. Prueba a ejecutar el programa con 8, 16 y 32 threads (tendrás que cambiar el valor de DIM).
-Por último, comenta las líneas !$OMP DO y !$OMP END DO para observar que todos threads ejecutan el bucle completo (para comentar una línea, inserta un caracter !).
+Por último, comenta las líneas correspondientes al `#pragma omp for ... { }` para observar que todos threads ejecutan el bucle completo.
 
-3.5. Directiva parallel do
-La directiva parallel do proporciona una forma abreviada de especificar una región paralela que contiene un directiva do.!$OMP PARALLEL DO [clause[[,]clause ...]
-do_loop
-!$OMP END PARALLEL DO
-Su semántica es idéntica a la de una directiva parallel seguida de una directiva do, aunque algunas implementaciones pueden generar códigos diferentes. Por ejemplo, la documentación del API de OpenMP en Sun Studio 12 para Solaris 10 (Sun Studio 12: OpenMP API User’s Guide [6], pág.50) indica que la construcción parallel do está implementada de forma más eficiente que una región paralela general que puede contener varios bucles.
-El código pardo.f90 ilustra el uso de la directiva parallel do. También muestra el empleo de distintas funciones de tiempos. Antes de ejecutar el código, lee con detalle las entradas en el manual (man) de las funciones de tiempos utilizadas en el programa (dtime, etime, cada una con distinto significado según se trabaje con una o más procesadores). Compila pardo.f90 y ejecútalo con 1, 2, 4, 8, 16 y 32 threads. Analiza y anota los tiempos de ejecución. Calcula los distintos speedups y comenta los resultados.!Filename: pardo.f90
+## 3.5. Directiva parallel for
+
+La directiva parallel for proporciona una forma abreviada de especificar una región paralela que contiene un bucle for.
+```cpp
+#pragma omp parallel for [clause[ [,] clause] ... ] new-line
+  for-loops
+```
+
+Su semántica es idéntica a la de una directiva parallel seguida de una directiva for, aunque algunas implementaciones pueden generar códigos diferentes. 
+
+El código parfor.cpp ilustra el uso de la directiva parallel for. También muestra el empleo de distintas funciones de tiempos. Antes de ejecutar el código, lee con detalle las entradas en el manual (man) de las funciones de tiempos utilizadas en el programa (dtime, etime, cada una con distinto significado según se trabaje con una o más procesadores). Compila pardo.f90 y ejecútalo con 1, 2, 4, 8, 16 y 32 threads. Analiza y anota los tiempos de ejecución. Calcula los distintos speedups y comenta los resultados.!Filename: pardo.f90
 PROGRAM PARDO
 IMPLICIT NONE
 INTEGER I,J
