@@ -89,7 +89,7 @@ int main()
     #pragma omp parallel
     {
         std::cout << "Hello " << omp_get_thread_num() << " ";
-        std::cout zz "World " << omp_get_thread_num() << std::endl;
+        std::cout << "World " << omp_get_thread_num() << std::endl;
     }
     return 0;
 }
@@ -98,27 +98,44 @@ int main()
 Asi pues, un bucle que se encuentre dentro de una región paralela se ejecutará al completo (de forma redundante) por cada thread a menos que se inserte una directiva ```for``` antes del bucle. Es necesaria una directiva ```for``` si se desea que las iteraciones de un bucle se repartan entre los threads de un equipo.
 
 El siguiente código C++ muestra un ejemplo de uso de la directiva ```parallel```:
+```cpp
+#include <iostream>
+#include <omp>
+int main()
+{
+    int i = 1;
 
-!Filename: parallel.f90
-PROGRAM PARALLEL
-IMPLICIT NONE
-INTEGER I
-I=1
-!$OMP PARALLEL FIRSTPRIVATE(I)
-PRINT *, I
-!$OMP END PARALLEL
-END PROGRAM PARALLEL
-:
+    #pragma omp parallel firstprivate(i)
+    {
+        std::cout << i << "-" << omp_get_thread_num() << std::endl;
+    }
+    return 0;
+}
+```
+
 Compila el programa. Puedes hacerlo directamente desde la línea de comandos:
-hendrix:~/ f90 -xO3 -xopenmp -vpara parallel.f90
+
+```shell
+pilgor:~/ f90 -xO3 -xopenmp -vpara parallel.f90   REVISRAR ASF ASFASRFWAGRQERRGAERg
+```
 o con el script compfomp.sh.
-El número máximo de threads que van a ejecutar un programa compilado para ejecución paralela con OpenMP se controla con la variable de entorno OMP_NUM_THREADS (Sun Studio 12: OpenMP API User’s Guide [6], pág.13). Su valor por defecto es 1. Las siguientes líneas muestran cómo cambiar el valor de la variable OMP_NUM_THREADS a 2 desde bash, ksh y csh:
+
+El número máximo de threads que van a ejecutar un programa compilado para ejecución paralela con OpenMP se controla con la variable de entorno OMP_NUM_THREADS (Especificación OpenMP. Sección 6.2 [[5]](#5)). Su valor por defecto es 1. Las siguientes líneas muestran cómo cambiar el valor de la variable OMP_NUM_THREADS a 2 desde bash, ksh y csh:
+
+```shell
 $ export OMP_NUM_THREADS=2 # bash/ksh syntax
 % setenv OMP_NUM_THREADS 2 # csh syntax
-En la página 16 del documento “Sun Studio 12: OpenMP API User’s Guide” [6] se muestran las variables de entorno que controlan la ejecución de programas OpenMP.
+```
+
+En el capitulo 6 del documento de especificación "OpenMP Application Programming Interface" [[5]](#5) se muestran las variables de entorno que controlan la ejecución de programas OpenMP.
+
 Ejecuta parallel.f90 con distintos valores de OMP_NUM_THREADS. ¿Cuál es el número máximo de threads que soporta?
 Compila el programa sin soporte OpenMP, directamente desde la línea de comandos:
+
+```shell
 hendrix:~/ f90 -xO3 parallel.f901
+```
+
 o con el script compfnoomp.sh. Ejecuta esta versión del código y observa la salida.
 
 3.3.1 Funciones de biblioteca OpenMP
@@ -628,4 +645,4 @@ Sitio web oficial de OpenMP: <http://www.openmp.org>
 Tutorial de OpenMP: <http://www.nersc.gov/nusers/help/tutorials/openmp/>
 
 <a id="5">[5]</a> 
-API de OpenMP (versión 3.0): <http://openmp.org/wp/openmp-specifications/>
+API de OpenMP (versión 5.0): <https://www.openmp.org/wp-content/uploads/OpenMP-API-Specification-5.0.pdf>
