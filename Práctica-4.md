@@ -138,51 +138,76 @@ hendrix:~/ f90 -xO3 parallel.f901
 
 o con el script compfnoomp.sh. Ejecuta esta versión del código y observa la salida.
 
-3.3.1 Funciones de biblioteca OpenMP
-El código parallel.c ilustra otro uso de la directiva parallel y el empleo de funciones de biblioteca OpenMP para obtener información de los threads en tiempo de ejecución. Compila parallel.c(compc.sh) y ejecútalo con distintos valores de OMP_NUM_THREADS. Observa y analiza la salida./* parallel.c */
-#include <omp.h>
-#include <stdio.h>
-int main(void)
-{
-int i;
-#pragma omp parallel private(i)
-{
-i = omp_get_thread_num();
-if (i == 0)
-printf("soy el master thread (tid = %d)\n", i);
-else
-printf("soy el thread con tid %d\n", i);
-}
-return 0;
-}
-El programa parallelmal.c es una variante de este programa que muestra el efecto de definir la variable i como compartida.
-3.3.2 Paralelismo anidado
-Una región paralela OpenMP pueden estar anidada dentro de otra región paralela (por ejemplo, la segunda región paralela de la Figura 1). Si el paralelismo anidado está deshabilitado, entonces el nuevo equipo creado por un thread que se encuentra con una directiva parallel dentro de una región paralela se compone sólo por ese mismo thread. Si el paralelismo anidado está habilitado, entonces el nuevo equipo puede componerse por más de un thread.
-La biblioteca de ejecución de OpenMP mantiene una reserva (pool) de threads que pueden convertirse en threads de un equipo en regiones paralelas. Cuando un thread se encuentra con una directiva parallel y necesita crear un equipo de threads, busca en la citada reserva y se hace con threads ociosos (idle), que se convierten en esclavos del equipo. El thread maestro puede obtener menos threads de los que necesita en caso de que no haya suficientes. Cuando el equipo de threads finaliza la ejecución de la sección paralela, los threads esclavos vuelven a la reserva de threads.
-El programa nested.f90 muestra un ejemplo de paralelismo anidado. Compila y ejecuta este programa. Analiza su salida sabiendo que, por defecto, el paralelismo anidado está deshabilitado. Puede activarse cambiando el valor de la variable de entorno OMP_NESTED a TRUE o quitando el comentario a la línea del programa que llama a la función OMP_SET_NESTED. Vuelve a ejecutar el
+### 3.3.1 Funciones de biblioteca OpenMP
+El código parallel.cpp ilustra otro uso de la directiva parallel y el empleo de funciones de biblioteca OpenMP para obtener información de los threads en tiempo de ejecución. Compila parallel.c(compc.sh) y ejecútalo con distintos valores de OMP_NUM_THREADS. Observa y analiza la salida.
 
-programa y comprueba la diferencia. Modifica el programa para que varíe el número de threads que ejecutan cada una de las regiones paralelas. ¿Cuál es el número máximo de threads que llegas a ver? !Filename: nested.f90
-PROGRAM NESTED
-IMPLICIT NONE
-INTEGER nthreads,tnumber
-INTEGER OMP_GET_NUM_THREADS,OMP_GET_THREAD_NUM
-CALL OMP_SET_DYNAMIC (.TRUE.)
-! CALL OMP_SET_NESTED (.TRUE.)
-CALL OMP_SET_NUM_THREADS (2)
-!$OMP PARALLEL DEFAULT(PRIVATE)
-tnumber=OMP_GET_THREAD_NUM()
-PRINT *, "First parallel region: thread ",tnumber, &
-" of ", OMP_GET_NUM_THREADS()
-CALL OMP_SET_NUM_THREADS (4)
-!$OMP PARALLEL FIRSTPRIVATE(tnumber)
-PRINT *, "Nested parallel region (team ",tnumber, &
-"): thread ",OMP_GET_THREAD_NUM(), &
-" of ", OMP_GET_NUM_THREADS()
-!$OMP END PARALLEL
-!$OMP END PARALLEL
-END PROGRAM NESTED
-La documentación del API de OpenMP en Sun Studio 12 para Solaris 10 (Sun Studio 12: OpenMP API User’s Guide [6], pág.40) recoge una serie de pautas de programación relacionadas con el paralelismo anidado.
-3.3.3 Reducción
+```cpp
+/* parallel.cpp */
+#include <omp>
+#include <iostream>
+
+int main(void){
+  int i;
+
+  #pragma omp parallel private(i)
+  {
+    i = omp_get_thread_num();
+    if (i == 0)
+      std::cout << "Soy el master thread (tid = " << i << ")" << std::endl;
+    else
+      std::cout << "Soy el thread con tid " << i << std::endl;
+      printf("soy el thread con tid %d\n", i);
+  }
+  
+  return 0;
+}
+```
+
+El programa parallelmal.cpp es una variante de este programa que muestra el efecto de definir la variable i como compartida.
+
+### 3.3.2 Paralelismo anidado
+
+Una región paralela OpenMP puede estar anidada dentro de otra región paralela (por ejemplo, la segunda región paralela de la Figura 1). Si el paralelismo anidado está deshabilitado, entonces el nuevo equipo de threads creado por un thread que se encuentra con una directiva parallel dentro de una región paralela se compone sólo por ese mismo thread. Si el paralelismo anidado está habilitado, entonces el nuevo equipo puede componerse por más de un thread.
+
+La biblioteca de ejecución de OpenMP mantiene una reserva de threads, _thread pool_, que pueden convertirse en threads de un equipo en regiones paralelas. Cuando un thread se encuentra con una directiva parallel y necesita crear un equipo de threads, busca en la citada reserva y se hace con threads ociosos, _idle_, que se convierten en trabajadores del equipo. El thread maestro puede obtener menos threads de los que necesita en caso de que no haya suficientes. Cuando el equipo de threads finaliza la ejecución de la sección paralela, los threads trabajadores vuelven a la reserva de threads.
+
+El programa nested.cpp muestra un ejemplo de paralelismo anidado. Compila y ejecuta este programa. Analiza su salida sabiendo que, por defecto, el paralelismo anidado está deshabilitado. Puede activarse cambiando el valor de la variable de entorno OMP_MAX_ACTIVE_LEVELS a un valor positivo mayor que 1. Esta variable limita el número maximo operaciones de paralelismo anidado permitidas (Especificación OpenMP. Sección 6.8 [[5]](#5)). Anteriormente esta característica estaba controlada por la variable de entorno OMP_NESTED (obsoleta).
+
+Vuelve a ejecutar el programa y comprueba la diferencia. Modifica el programa para que varíe el número de threads que ejecutan cada una de las regiones paralelas. ¿Cuál es el número máximo de threads que llegas a ver? 
+
+```cpp
+/* nested.cpp */
+#include <omp>
+#include <iostream>
+
+int main(void){
+  int i;
+  int nthreads, tnumber;
+
+  omp_set_dynamic(TRUE);
+  //omp_set_max_active_levels(1);  // Sin anidamiento
+  //omp_set_max_active_levels(5);  // Hasta 5 niveles de anidamiento
+  omp_set_num_threads(2);
+
+  #pragma omp parallel default(private)
+  {
+    tnumber = omp_get_thread_num();
+    std::cout << "Primera región paralela: thread " << tnumber << " de " << omp_get_num_threads() << std::endl;
+
+    omp_set_num_threads(4);
+
+    #pragma omp parallel firstprivate(tnumber)
+    {
+      std::cout << "Región anidada paralela (Equipo " << tnumber << "): thread " << omp_get_thread_num() << " de " << omp_get_num_threads() << std::endl;
+    }
+
+  }
+  
+  return 0;
+}
+```
+
+### 3.3.3 Reducción
 La claúsula (clause) reduction especifica un operador y una o más variables. Al comenzar la región paralela, se crea una copia privada de cada variable especificada para cada thread y se inicializa apropiadamente según el operador. Al finalizar la región paralela, las variables son actualizadas con los valores de sus copias privadas usando el operador especificado.
 El programa reduction.f90 muestra el uso de reduction. Compílalo, ejecútalo con 2, 4 y 8 threads, y analiza su salida.
 
