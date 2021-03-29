@@ -341,7 +341,7 @@ double A[DIM1], B[DIM2][DIM1], C[DIM2][DIM1], s;
 
 int main(void){
   clock_t t;
-  int count1, count2, cr;
+  int count1, count2, cr, i , j;
   double tarray1[2], tarray2[2];
   int nthreadsOMP, tnumber, maxnthreads, numprocsOMP;
   std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
@@ -365,7 +365,16 @@ int main(void){
   auto start = std::chrono::system_clock::now();
   auto start2 = std::chrono::high_resolution_clock::now();
 
-  #pragma parallel for schedule(runtime)
+  #pragma parallel for schedule(runtime) private(i,j) shared (A,B,C,nthreadsOMP)
+  {
+    for (j=0; j<DIM2; j++){
+      nthreadsOMP = omp_get_num_threads();
+      for (i = 1; i<DIM1; i++){
+        B[j][i] = ((A[i]+A[i-1])/2.0)/sqrt(A[i]);
+        C[j][i] = sqrt(A[i]*2) / (A[i] - (A[i]/2.0));
+        B[j][i] = C[j][i] * ( B[j][i] ^2) * sin(A[i]);
+    }
+  }
   
 
   auto end = std::chrono::system_clock::now();
@@ -376,141 +385,118 @@ int main(void){
   std::chrono::duration<double> elapsed_seconds2 = end2-start2;
   std::time_t end_time = std::chrono::system_clock::to_time_t(end);
 
+
+  s = *std::max_element(B, B+DIM1+DIM2);
+  
+  std::cout << " - Threads utilizados (omp_get_num_threads): " << nthreadsOMP << std::endl;
+
   std::cout << "Chrono::system_clock, tiempo transcurrido: " << elapsed_seconds.count() << std::endl;
   std::cout << "Chrono::high_resolution_clock, tiempo transcurrido: " << elapsed_seconds.count() << std::endl;
   std::cout << "Time, tiempo transcurrido: " << (((float)(t_end-t_start))/CLOCKS_PER_SEC) << std::endl;
 
-
-
-
-
-  printf ("It took me %d clicks (%f seconds).\n",t,((float)t)/CLOCKS_PER_SEC);
- 
-
-
-
-
-
-
-  #pragma omp parallel default (private) shared(A,B)
-  {
-    #pragma omp for schedule (static,4)
-    {
-      for (int n = 2; n <= DIM; n++){
-        B[n] = (A[n] - A[n-1]) / 2.0;
-        nthreads = omp_get_num_threads();
-        tnumber = omp_get_thread_num();
-        std::cout << "Thread" << tnumber << " de " << nthreads << " tiene N=" << n << std::endl;
-      } 
-    }
-  }
-
-  s = *std::max_element(B, B+DIM);
-  l = std::max_element(B, B+DIM);
-  
-  std::cout << "Máximo gradiente: " << s << " posicion: " << l << std::endl;
-
 }
 ```
 
-!Filename: pardo.f90
-PROGRAM PARDO
-IMPLICIT NONE
-INTEGER I,J
-INTEGER, PARAMETER:: DIM1=50000, DIM2=200
-REAL A(DIM1),B(DIM2,DIM1),C(DIM2,DIM1)
-REAL t1, t2, dtime, etime, S
-INTEGER count1, count2, cr
-REAL tarray1(2),tarray2(2)
-INTEGER nthreadsOMP, tnumber, maxnthreads, numprocsOMP
-INTEGER OMP_GET_NUM_THREADS,OMP_GET_THREAD_NUM
-INTEGER OMP_GET_MAX_THREADS,OMP_GET_NUM_PROCS,
-INTEGER OMP_SET_NUM_THREADS
-INTEGER OMP_SET_DYNAMIC, OMP_GET_DYNAMIC
-CALL RANDOM_NUMBER(A)
-PRINT *," "
-maxnthreads=OMP_GET_MAX_THREADS()
-numprocsOMP=OMP_GET_NUM_PROCS()
-!! CALL OMP_SET_DYNAMIC(.TRUE.)
+## 3.6. Directiva sections
 
-PRINT *, "Entorno de ejecución"
-PRINT *, " - Máximo nº de threads disponibles
-(omp_get_max_threads): ",maxnthreads
-PRINT *, " - Nº de procesadores disponibles
-(omp_get_num_procs): ",numprocsOMP
-call system_clock(count_rate=cr) ! find count rate
-call system_clock(count=count1) ! start timing
-t2 = etime(tarray2)
-t1 = dtime(tarray1)
-!$OMP PARALLEL DO SCHEDULE(RUNTIME) &
-!$OMP PRIVATE(I,J) SHARED (A,B,C,nthreadsOMP)
-DO J=1,DIM2
-nthreadsOMP = OMP_GET_NUM_THREADS()
-DO I=2, DIM1
-B(J,I) = ( (A(I)+A(I-1))/2.0 ) / SQRT(A(I))
-C(J,I) = SQRT( A(I)*2 ) / ( A(I)-(A(I)/2.0) )
-B(J,I) = C(J,I) * ( B(J,I)**2 ) * SIN(A(I))
-END DO
-END DO
-!$OMP END PARALLEL DO
-t1 = dtime(tarray1)
-t2 = etime(tarray2)
-call system_clock(count=count2) ! stop timing
-S=MAXVAL(B)
-PRINT *," - Threads utilizados
-(omp_get_num_threads)", nthreadsOMP
-PRINT *, " "
-PRINT *,"*** dtime ***"
-WRITE(6,'("Tiempo total=",1pe8.2)') t1
-WRITE(6,'("Tiempo de usuario=",1pe8.2)') tarray1(1)
-WRITE(6,'("Tiempo de sistema=",1pe8.2)') tarray1(2)
-PRINT *, " "
-PRINT *,"*** etime ***"
-WRITE(6,'("Tiempo total=",1pe8.2)') t2
-WRITE(6,'("Tiempo de usuario=",1pe8.2)') tarray2(1)
-WRITE(6,'("Tiempo de sistema=",1pe8.2)') tarray2(2)
-PRINT *, " "
-PRINT *,"*** system_clock ***"
-WRITE(6,'(" Tiempo total=",1pe8.2)') count2-count1
-PRINT *,"Resolución del reloj del sistema (msg)=", 1.0/cr
-END PROGRAM PARDO
+La directiva sections define una región de código que contiene una serie de secciones de código que se deben repartir y ejecutar entre los threads de un equipo. Cada sección es ejecutada una vez por uno de los threads del equipo.
 
-3.6. Directiva sections
-La directiva sections define una región de código que contiene una serie de secciones de código que se deben repartir y ejecutar entre los threads de un equipo. Cada sección es ejecutada una vez por uno de los threads del equipo.!$OMP SECTIONS [clause[[,]clause ...]
-[!$OMP SECTION]
-code block
-[!$OMP SECTION
-code block]
-...
-!$OMP END SECTIONS [NOWAIT]
-Compila el programa sections.f90. Ejecútalo con 1, 2, 4 y 8 threads y observa su salida.!Filename: sections.f90
-PROGRAM SECTIONS
-IMPLICIT NONE
-INTEGER OMP_GET_THREAD_NUM, tnumber
-!$OMP PARALLEL
-!$OMP SECTIONS PRIVATE(tnumber)
-!$OMP SECTION
-tnumber=OMP_GET_THREAD_NUM()
-PRINT *,"This is section 1 being executed by thread",tnumber
-!$OMP SECTION
-tnumber=OMP_GET_THREAD_NUM()
-PRINT *,"This is section 2 being executed by thread",tnumber
-!$OMP SECTION
-tnumber=OMP_GET_THREAD_NUM()
-PRINT *,"This is section 3 being executed by thread",tnumber
-!$OMP SECTION
-tnumber=OMP_GET_THREAD_NUM()
-PRINT *,"This is section 4 being executed by thread",tnumber
-!$OMP END SECTIONS
-!$OMP END PARALLEL
-END PROGRAM SECTIONS
-12
+```cpp
+#pragma omp sections [clause[ [,] clause] ... ] new-line
+ {
+ [#pragma omp section new-line]
+   structured-block
+ [#pragma omp section new-line
+   structured-block]
+ ...
+}
+```
 
-3.7. Directiva single
-La directiva single especifica que el código asociado debe ejecutarse solamente por un thread del equipo. Los threads que no ejecutan el código indicado por la directiva single deben esperar en la directiva end single a menos que se especifique nowait. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva single.!$OMP SINGLE [clause[[,]clause ...]
-block
-!$OMP END SINGLE [NOWAIT]
-Compila, ejecuta con 4 threads y observa la salida del programa single.f90. Los ficheros fort.10, fort.11 y fort.12 tienen contienen 12 valores (1.0).!Filename: single.f90
+Compila el programa sections.cpp. Ejecútalo con 1, 2, 4 y 8 threads y observa su salida.
+
+```cpp
+/* sections.cpp */
+#include <omp>
+#include <iostream>
+
+int main(void){
+  int tnumber;
+
+  #pragma omp sections{
+    #pragam omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 1 ejecutada por el thread " << tnumber << std::endl;
+    }
+    #pragam omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 2 ejecutada por el thread " << tnumber << std::endl;
+    }
+    #pragam omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 3 ejecutada por el thread " << tnumber << std::endl;
+    }
+    #pragam omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 4 ejecutada por el thread " << tnumber << std::endl;
+    }
+  }
+}
+```
+
+## 3.7. Directiva single
+
+La directiva single especifica que el código asociado debe ejecutarse solamente por un thread del equipo. Los threads que no ejecutan el código indicado por la directiva single deben esperar en la directiva end single a menos que se especifique nowait. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva single.
+```cpp
+#pragma omp single [clause[ [,] clause] ... ] new-line
+ structured-block
+```
+
+Compila, ejecuta con 4 threads y observa la salida del programa single.cpp. Los ficheros fort.10, fort.11 y fort.12 tienen contienen 12 valores (1.0).
+
+```cpp
+/* single.cpp */
+#include <omp>
+#include <iostream>
+#include <ifstream>
+
+const unsigned int DIM = 12;
+double A[DIM], B[DIM], C[DIM], D[DIM];
+
+int main(void){
+  int tnumber;
+
+  #pragma omp sections{
+    #pragma omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 1 ejecutada por el thread " << tnumber << std::endl;
+    }
+    #pragam omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 2 ejecutada por el thread " << tnumber << std::endl;
+    }
+    #pragam omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 3 ejecutada por el thread " << tnumber << std::endl;
+    }
+    #pragam omp section
+    {
+      tnumber = omp_get_thread_num();
+      std::cout << "Esta es la sección 4 ejecutada por el thread " << tnumber << std::endl;
+    }
+  }
+}
+```
+
+
+
+!Filename: single.f90
 PROGRAM SINGLE
 IMPLICIT NONE
 INTEGER, PARAMETER:: N=12
