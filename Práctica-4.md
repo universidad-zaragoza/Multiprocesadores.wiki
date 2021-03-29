@@ -208,36 +208,56 @@ int main(void){
 ```
 
 ### 3.3.3 Reducción
-La claúsula (clause) reduction especifica un operador y una o más variables. Al comenzar la región paralela, se crea una copia privada de cada variable especificada para cada thread y se inicializa apropiadamente según el operador. Al finalizar la región paralela, las variables son actualizadas con los valores de sus copias privadas usando el operador especificado.
-El programa reduction.f90 muestra el uso de reduction. Compílalo, ejecútalo con 2, 4 y 8 threads, y analiza su salida.
 
-!!Filename: reduction.f90
-PROGRAM REDUCTION
-IMPLICIT NONE
-INTEGER tnumber, OMP_GET_THREAD_NUM
-INTEGER I,J,K
-!$OMP PARALLEL DEFAULT(PRIVATE) REDUCTION(+:I)&
-!$OMPREDUCTION(*:J) REDUCTION(MAX:K)
-tnumber=OMP_GET_THREAD_NUM()
-I = tnumber
-J = tnumber
-K = tnumber
-PRINT *, "Thread ",tnumber, "I =",I," J =", J," K =",K
-!$OMP END PARALLEL
-PRINT *, ""
-PRINT *, "Thread ",tnumber, "I =",I," J =", J," K =",K=",K
-END
-7
-3.4. Directiva do
-La directiva do especifica que las iteraciones del bucle que se encuentra inmediatamente a continuación deben repartirse entre los distintos threads del equipo. Esta directiva debe estar en una región paralela ya que por sí misma no crea los threads necesarios para ejecutar el bucle en paralelo.!$OMP DO [clause[[,]clause ...]
-do_loop
-!$OMP END DO [NOWAIT]
-Entre otros aspectos, las cláusulas permiten especificar si las variables del bucle serán privadas o compartidas, operaciones de reducción. También puede controlarse la forma de repartir las iteraciones del bucle entre los threads:
-•SCHEDULE(STATIC[,chunk]): las iteraciones se dividen en bloques del tamaño especificado por chunk. Los bloques de iteraciones se asignan a los threads según el algoritmo round-robin.
-•SCHEDULE(DYNAMIC[,chunk]): las iteraciones se dividen en bloques del tamaño especificado por chunk. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
-•SCHEDULE(GUIDED,chunk): las iteraciones se dividen en bloques cuyo tamaño decrece de forma exponencial, siendo chunk el tamaño más pequeño. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
+La claúsula (clause) _reduction_ especifica un operador y una o más variables. Al comenzar la región paralela, se crea una copia privada de cada variable especificada para cada thread y se inicializa apropiadamente según el operador. Al finalizar la región paralela, las variables son actualizadas con los valores de sus copias privadas usando el operador especificado.
+
+El programa reduction.cpp muestra el uso de reduction. Compílalo, ejecútalo con 2, 4 y 8 threads, y analiza su salida.
+
+```cpp
+/* nested.cpp */
+#include <omp>
+#include <iostream>
+
+int main(void){
+  int i,j,k;
+  int nthreads, tnumber;
+
+  #pragma omp prarallel default(private) reduction(+:i) reduction (*:j) reduction (max:k)
+  {
+    tnumber = omp_get_thread_num();
+
+    i = tnumber;
+    j = tnumber;
+    k = tnumber:
+
+    std::cout << "Thread " << tnumber << " I = " << i << " J = " << j << " K = " << k << std::endl;
+
+  }
+
+  std::cout << "Thread " << tnumber << " I = " << i << " J = " << j << " K = " << k << std::endl;
+
+}
+```
+
+## 3.4. Directiva for
+
+La directiva for especifica que las iteraciones del bucle (for) que se encuentra inmediatamente a continuación deben repartirse entre los distintos threads del equipo. Esta directiva debe estar en una región paralela ya que por sí misma no crea los threads necesarios para ejecutar el bucle en paralelo.
+
+```cpp
+#pragma omp for [clause[ [,] clause] ... ] new-line
+  for-loops
+```
+
+Entre otros aspectos, las cláusulas permiten especificar si las variables del bucle serán privadas o compartidas, operaciones de reducción (Especificación OpenMP. Sección 2.9.2 [[5]](#5)). También puede controlarse la forma de repartir las iteraciones del bucle entre los threads:
+
+* `schedule(STATIC[,chunk])`: las iteraciones se dividen en bloques del tamaño especificado por chunk. Los bloques de iteraciones se asignan a los threads según el algoritmo round-robin.
+* schedule(DYNAMIC[,chunk]): las iteraciones se dividen en bloques del tamaño especificado por chunk. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
+* schedule(GUIDED,chunk): las iteraciones se dividen en bloques cuyo tamaño decrece de forma exponencial, siendo chunk el tamaño más pequeño. Conforme cada thread finaliza su bloque de iteraciones, se le asigna dinámicamente el siguiente conjunto de iteraciones.
 
 •SCHEDULE(RUNTIME): la planificación se retrasa hasta tiempo de ejecución. El tipo de planificación y el tamaño del bloque de iteraciones puede configurarse mediante la variable de entorno OMP_SCHEDULE.
+
+Para el resto de clauslular ver el (Especificación OpenMP. Sección 2.9.2 [[5]](#5))
+
 Compila el código dodir.f90. Ejecútalo con 2 threads y analiza la salida. Verifica que las iteraciones del bucle se han repartido entre los 2 threads de la forma especificada en el código.!Filename: dodir.f90
 PROGRAM DODIR
 IMPLICIT NONE
