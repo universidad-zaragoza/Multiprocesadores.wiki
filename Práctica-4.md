@@ -646,38 +646,62 @@ int main(void){
 Sin las directivas atomic, varios threads podrían tratar de actualizar la variable `histogram` al mismo tiempo, causando resultados erróneos.  Recompila y reejecuta el código tras comentar la directiva atomic. Observa como falla el calculo del histograma.
 
 ## 3.12. Directiva ordered
-El código de un bucle asociado a una directiva ordered se ejecuta en el mismo orden que lo haría si las iteraciones se ejecutaran de forma secuencial. La directiva ordered sólo puede aparecer en el contexto de una directiva do o parallel do. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva ordered.!$OMP ORDERED
-block
-!$OMP END ORDERED
-Compila, ejecuta con 4 threads y observa la salida del programa ordered.f90. Repite el mismo proceso tras comentar las directivas ordered.! Filename: ordered.f90
-PROGRAM ORDERED
-IMPLICIT NONE
-INTEGER, PARAMETER:: N=1000, M=4000
-REAL, DIMENSION(N,M):: X,Y
-REAL, DIMENSION(N):: Z
-INTEGER I,J
-CALL RANDOM_NUMBER(X)
-CALL RANDOM_NUMBER(Y)
-Z=0.0
-PRINT *, 'The first 20 values of Z are:'
-!$OMP PARALLEL DEFAULT(SHARED) PRIVATE(I,J)
+El código de un bucle asociado a una directiva ordered se ejecuta en el mismo orden que lo haría si las iteraciones se ejecutaran de forma secuencial. La directiva ordered sólo puede aparecer en el contexto de una directiva do o parallel do. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva ordered.
+```cpp
+#pragma omp ordered [clause[ [,] clause] ] new-line
+  structured-block
+```
 
-!$OMP DO SCHEDULE(DYNAMIC,2) ORDERED
-DO I=1,N
-DO J=1,M
-Z(I) = Z(I) + X(I,J)*Y(J,I)
-END DO
-!$OMP ORDERED
-IF(I<21) THEN
-PRINT *, 'Z(',I,') =',Z(I)
-END IF
-!$OMP END ORDERED
-END DO
-!$OMP END DO
-!$OMP END PARALLEL
-END PROGRAM ORDERED
-18
-4. Análisis de programas y programación con OpenMP
+Compila, ejecuta con 4 threads y observa la salida del programa ordered.cpp. Repite el mismo proceso tras comentar las directivas ordered.
+
+```cpp
+/* ordered.cpp */
+#include <omp>
+#include <iostream>
+#include <random>
+
+const unsigned int N = 1000, M = 4000;
+double X[N][M], Y[N][M], Z[N];
+
+int main(void){
+  int j,i;
+  int nthreads, tnumber;
+
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 1.0); //Configuración del espacio de de generación
+
+  for (int i = 0; i < N; ++i) {
+    for (int j = 0; j < N; ++j) {
+      X[i][j] = dis(gen);
+      Y[i][j] = dis(gen);
+    }
+    Z[i] = 0.0;
+  }
+
+  #pragma omp parallel default(shared) private (i,j)
+  {
+    #pragma omp for(dynamic, 2) ordered
+    }
+      for ( i=0 ; i < N; ++i){
+        for ( j=0; j < M; ++j){
+          Z[i] = Z[i] + X[i][j] * Y[j][i];
+        }
+        #pragma omp ordered
+        {
+          if(i<21){
+            std::cout << "Z[" << i << "]="<< Z[i] << std::endl;
+          }
+        }
+      }
+    }
+  }
+}
+
+
+# 4. Análisis de programas y programación con OpenMP
+
 En los siguientes subapartados se plantean unos códigos que contienen bucles. En todos los casos hay un bucle de inicialización y otro de trabajo. Descartaremos los bucles de inicialización y nos centraremos en los bucles de trabajo. Algunos de estos bucles son susceptibles de ser ejecutados en paralelo y otros tienen dependencias que impiden su paralelización. El trabajo consiste en analizar los bucles y, en aquellos casos que sea posible, insertar las directivas de compilación OpenMP adecuadas. Después se compilarán dichos programas en secuencial y paralelo y finalmente se ejecutarán para verificar la corrección de las directivas insertadas.
 Los programas Fortran utilizados en los experimentos y los scripts para su compilación están en Moodle y en:
 hendrix://home/chus/pub_code/p42.tar.gz
