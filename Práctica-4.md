@@ -113,13 +113,14 @@ int main()
     	//Opción 1
         //std::cout << i << "-" << omp_get_thread_num() << std::endl;
 	//Opción 2
-	std::ostringstream buffer;
-	buffer << i << "-" << omp_get_thread_num() << std::endl;
-	std::cout << buffer.str();
+	//std::ostringstream buffer;
+	//buffer << i << "-" << omp_get_thread_num() << std::endl;
+	//std::cout << buffer.str();
+	//Opción 2 bis
+	std::cout <<  std::to_string(i) + "-" + std::to_string(omp_get_thread_num()) + "\n";
     }
     return 0;
 }
-
 ```
 
 Compila el programa. Puedes hacerlo directamente desde la línea de comandos:
@@ -160,8 +161,8 @@ Ejecuta esta versión del código y observa la salida.
 El código parallel.cpp ilustra otro uso de la directiva parallel y el empleo de funciones de biblioteca OpenMP para obtener información de los threads en tiempo de ejecución. Compila parallel.c(compc.sh) y ejecútalo con distintos valores de OMP_NUM_THREADS. Observa y analiza la salida.
 
 ```cpp
-/* parallel.cpp */
-#include <omp>
+/* parallel2.cpp */
+#include <omp.h>
 #include <iostream>
 
 int main(void){
@@ -171,14 +172,14 @@ int main(void){
   {
     i = omp_get_thread_num();
     if (i == 0)
-      std::cout << "Soy el master thread (tid = " << i << ")" << std::endl;
+      std::cout << "Soy el master thread (tid = " + std::to_string(i) + ")" << std::endl;
     else
-      std::cout << "Soy el thread con tid " << i << std::endl;
-      printf("soy el thread con tid %d\n", i);
+      std::cout << "Soy el thread con tid " + std::to_string(i) << std::endl;
   }
   
   return 0;
 }
+
 ```
 
 El programa parallelmal.cpp es una variante de este programa que muestra el efecto de definir la variable i como compartida.
@@ -189,38 +190,41 @@ Una región paralela OpenMP puede estar anidada dentro de otra región paralela 
 
 La biblioteca de ejecución de OpenMP mantiene una reserva de threads, _thread pool_, que pueden convertirse en threads de un equipo en regiones paralelas. Cuando un thread se encuentra con una directiva parallel y necesita crear un equipo de threads, busca en la citada reserva y se hace con threads ociosos, _idle_, que se convierten en trabajadores del equipo. El thread maestro puede obtener menos threads de los que necesita en caso de que no haya suficientes. Cuando el equipo de threads finaliza la ejecución de la sección paralela, los threads trabajadores vuelven a la reserva de threads.
 
-El programa nested.cpp muestra un ejemplo de paralelismo anidado. Compila y ejecuta este programa. Analiza su salida sabiendo que, por defecto, el paralelismo anidado está deshabilitado. Puede activarse cambiando el valor de la variable de entorno OMP_MAX_ACTIVE_LEVELS a un valor positivo mayor que 1. Esta variable limita el número maximo operaciones de paralelismo anidado permitidas (Especificación OpenMP. Sección 6.8 [[5]](#5)). Anteriormente esta característica estaba controlada por la variable de entorno OMP_NESTED (obsoleta).
+El programa nested.cpp muestra un ejemplo de paralelismo anidado. Compila y ejecuta este programa. Analiza su salida sabiendo que, por defecto, el paralelismo anidado está deshabilitado. Puede activarse cambiando el valor de la variable de entorno OMP_MAX_ACTIVE_LEVELS a un valor positivo mayor que 1. Esta variable limita el número maximo operaciones de paralelismo anidado permitidas (Especificación OpenMP. Sección 6.8 [[5]](#5)). Anteriormente esta característica estaba controlada por la variable de entorno OMP_NESTED. Y aunque el manual la califica como obsoleta, en la implementación de OpenMP de `pilgor` debe estar activa a `true` para que el paralelismo anidado esté habilitado. Se proponen los siguientes comandos:
+
+```shell
+pilgor:~$ export OMP_MAX_ACTIVE_LEVELS=valor_natural # valor > 0
+pilgor:~$ export OMP_NESTED=true|false 
+```
 
 Vuelve a ejecutar el programa y comprueba la diferencia. Modifica el programa para que varíe el número de threads que ejecutan cada una de las regiones paralelas. ¿Cuál es el número máximo de threads que llegas a ver? 
 
 ```cpp
 /* nested.cpp */
-#include <omp>
+#include <omp.h>
 #include <iostream>
 
 int main(void){
   int i;
   int nthreads, tnumber;
 
-  omp_set_dynamic(TRUE);
+  omp_set_dynamic(true);
   //omp_set_max_active_levels(1);  // Sin anidamiento
   //omp_set_max_active_levels(5);  // Hasta 5 niveles de anidamiento
   omp_set_num_threads(2);
 
-  #pragma omp parallel default(private)
+  #pragma omp parallel private(nthreads, tnumber)
   {
     tnumber = omp_get_thread_num();
-    std::cout << "Primera región paralela: thread " << tnumber << " de " << omp_get_num_threads() << std::endl;
+    std::cout << "Primera región paralela: thread " + std::to_string(tnumber) + " de " + std::to_string(omp_get_num_threads()) << std::endl;
 
     omp_set_num_threads(4);
 
     #pragma omp parallel firstprivate(tnumber)
     {
-      std::cout << "Región anidada paralela (Equipo " << tnumber << "): thread " << omp_get_thread_num() << " de " << omp_get_num_threads() << std::endl;
+      std::cout << "Región anidada paralela (Equipo " + std::to_string(tnumber) + "): thread " + std::to_string(omp_get_thread_num()) + " de " + std::to_string(omp_get_num_threads()) << std::endl;
     }
-
   }
-  
   return 0;
 }
 ```
@@ -232,23 +236,23 @@ La claúsula (clause) _reduction_ especifica un operador y una o más variables.
 El programa reduction.cpp muestra el uso de reduction. Compílalo, ejecútalo con 2, 4 y 8 threads, y analiza su salida.
 
 ```cpp
-/* nested.cpp */
-#include <omp>
+/* reduccion.cpp */
+#include <omp.h>
 #include <iostream>
 
 int main(void){
   int i,j,k;
   int nthreads, tnumber;
 
-  #pragma omp prarallel default(private) reduction(+:i) reduction (*:j) reduction (max:k)
+  #pragma omp parallel private(tnumber) reduction(+:i) reduction (*:j) reduction (max:k)
   {
     tnumber = omp_get_thread_num();
 
     i = tnumber;
     j = tnumber;
-    k = tnumber:
+    k = tnumber;
 
-    std::cout << "Thread " << tnumber << " I = " << i << " J = " << j << " K = " << k << std::endl;
+    std::cout << "Thread " + std::to_string(tnumber) + " I = " + std::to_string(i) + " J = " + std::to_string(j) + " K = " + std::to_string(k) << std::endl;
 
   }
 
