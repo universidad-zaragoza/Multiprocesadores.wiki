@@ -98,8 +98,11 @@ Asi pues, un bucle que se encuentre dentro de una región paralela se ejecutará
 
 El siguiente código C++ muestra un ejemplo de uso de la directiva ```parallel```:
 ```cpp
-// firstparallel.cpp
+// parallel.cpp
 #include <iostream>
+#include <sstream>
+#include <string>
+
 #include <omp.h>
 int main()
 {
@@ -107,36 +110,51 @@ int main()
 
     #pragma omp parallel firstprivate(i)
     {
-        std::cout << i << "-" << omp_get_thread_num() << std::endl;
+    	//Opción 1
+        //std::cout << i << "-" << omp_get_thread_num() << std::endl;
+	//Opción 2
+	std::ostringstream buffer;
+	buffer << i << "-" << omp_get_thread_num() << std::endl;
+	std::cout << buffer.str();
     }
     return 0;
 }
+
 ```
 
 Compila el programa. Puedes hacerlo directamente desde la línea de comandos:
 
 ```shell
-pilgor:~/ f90 -xO3 -xopenmp -vpara parallel.f90   REVISRAR ASF ASFASRFWAGRQERRGAERg
+pilgor:~/ g++ -O3 -fopenmp parallel.cpp -o parallelomp.bin
 ```
-o con el script compfomp.sh.
+o con el script compfomp.sh:
+```shell
+pilgor:~/ ./compomp.sh parallel
+```
 
-El número máximo de threads que van a ejecutar un programa compilado para ejecución paralela con OpenMP se controla con la variable de entorno OMP_NUM_THREADS (Especificación OpenMP. Sección 6.2 [[5]](#5)). Su valor por defecto es 1. Las siguientes líneas muestran cómo cambiar el valor de la variable OMP_NUM_THREADS a 2 desde bash, ksh y csh:
+
+El número máximo de threads que van a ejecutar un programa compilado para ejecución paralela con OpenMP se controla con la variable de entorno OMP_NUM_THREADS (Especificación OpenMP. Sección 6.2 [[5]](#5)). Su valor por defecto suele ser 1, o incluso, sin definir. Las siguientes líneas muestran cómo cambiar el valor de la variable OMP_NUM_THREADS a 2 desde bash, ksh y csh:
 
 ```shell
 $ export OMP_NUM_THREADS=2 # bash/ksh syntax
 % setenv OMP_NUM_THREADS 2 # csh syntax
 ```
 
+En el programa `parallel.cpp`se proponen dos alternativas para imprimir por pantalla. La opción 1 permite que se entrelacen escrituras parciales de cada uno de los threads en ejecución, mientras que la opción 2 no. 
+
 En el capitulo 6 del documento de especificación "OpenMP Application Programming Interface" [[5]](#5) se muestran las variables de entorno que controlan la ejecución de programas OpenMP.
 
-Ejecuta parallel.f90 con distintos valores de OMP_NUM_THREADS. ¿Cuál es el número máximo de threads que soporta?
+Ejecuta `parallel.cpp` con distintos valores de OMP_NUM_THREADS. ¿Cuál es el número máximo de threads que soporta?
 Compila el programa sin soporte OpenMP, directamente desde la línea de comandos:
 
 ```shell
-hendrix:~/ f90 -xO3 parallel.f901
+pilgor:~/ g++ -O3 parallel.cpp -o parallelnoomp.bin
 ```
-
-o con el script compfnoomp.sh. Ejecuta esta versión del código y observa la salida.
+o con el script compnoomp.sh:
+```shell
+pilgor:~/ ./compnoomp.sh parallel
+```
+Ejecuta esta versión del código y observa la salida.
 
 ### 3.3.1 Funciones de biblioteca OpenMP
 El código parallel.cpp ilustra otro uso de la directiva parallel y el empleo de funciones de biblioteca OpenMP para obtener información de los threads en tiempo de ejecución. Compila parallel.c(compc.sh) y ejecútalo con distintos valores de OMP_NUM_THREADS. Observa y analiza la salida.
