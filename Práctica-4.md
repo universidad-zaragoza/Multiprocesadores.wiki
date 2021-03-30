@@ -44,19 +44,17 @@ Las directivas OpenMP, que tienen forma de comentarios Fortran o C/C++, se inser
 
 ## 3.2. Ejemplos
 
-Los programas que contiene el estudio (Fortran en su mayoría, alguno en C), junto con varios scripts con órdenes de compilación y ejecución están en Moodle y en:
-** ARRGLAR ESTE LINK hendrix://home/chus/pub_code/p41.tar.gz**
+Los programas que contiene el estudio (C/C++), junto con varios scripts con órdenes de compilación y ejecución están en el presente [repositorio](https://github.com/universidad-zaragoza/Multiprocesadores), en la carpeta p4. 
 
+Las órdenes para clonar este repositorio en vuestro $HOME son:
 
-Las órdenes para copiar este fichero en vuestro $HOME, descomprimirlo y desagruparlo son:
-
-** ARRGLAR ESTOS COMANDOS cp /home/chus/pub_code/p41.tar.gz $HOME
-gunzip p41.tar.gz
-tar xvf p41.tar **
+```shell
+git clone git@github.com:universidad-zaragoza/Multiprocesadores.git
+```
 
 En general, para cada programa se realizarán las siguientes acciones:
 
-* Compilar con y sin soporte OpenMP (scripts compfomp.sh y compfnoomp.sh, echar un vistazo a las opciones de compilación).
+* Compilar con y sin soporte OpenMP (scripts compomp.sh y compnoomp.sh, echar un vistazo a las opciones de compilación).
 
 * Ejecutar la versión OpenMP y analizar aspectos de su ejecución (cómo se reparten las iteraciones de los bucles entre los threads, la ejecución de las distintas secciones de código ...). Es interesante ejecutar cada programa varias veces o variar el número de threads OpenMP (scriptejecuta.sh, dependiendo del shell que uses, igual tienes que modificarlo). Si es posible, ejecuta también la versión no-OpenMP y compara su salida con la versión OpenMP.
 
@@ -65,7 +63,7 @@ En general, para cada programa se realizarán las siguientes acciones:
 La directiva parallel define el inicio de una región paralela. Cuando el master thread se encuentra con esta directiva arranca un equipo de threads (fork) y cada uno de ellos ejecuta el code block. Al finalizar la región paralela (end parallel), los threads del equipo se sincronizan y sólo el masterthread continúa con la ejecución del programa (join).
 
 ```cpp
-#include <omph>
+#include <omp.h>
 
 void main(){
   ...
@@ -83,7 +81,7 @@ Es importante recalcar que todo el código de la región paralela se ejecuta por
 
 ```cpp
 #include <iostream>
-#include <omp>
+#include <omp.h>
 int main()
 {
     #pragma omp parallel
