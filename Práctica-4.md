@@ -80,6 +80,7 @@ Entre otros aspectos, ```clause``` permite especificar si las variables de la re
 Es importante recalcar que todo el código de la región paralela se ejecuta por cada uno de los threads del equipo, a menos que otra directiva OpenMP especifique lo contrario. Véase el siguiente ejemplo:
 
 ```cpp
+// hola.cpp
 #include <iostream>
 #include <omp.h>
 int main()
@@ -97,8 +98,9 @@ Asi pues, un bucle que se encuentre dentro de una región paralela se ejecutará
 
 El siguiente código C++ muestra un ejemplo de uso de la directiva ```parallel```:
 ```cpp
+// firstparallel.cpp
 #include <iostream>
-#include <omp>
+#include <omp.h>
 int main()
 {
     int i = 1;
