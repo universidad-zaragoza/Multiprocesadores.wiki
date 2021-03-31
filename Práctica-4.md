@@ -541,7 +541,7 @@ int main(void){
 }
 ```
 
-## 3.8. Directiva master
+## 3.8. Directiva `master`
 El código asociado a la directiva master es ejecutado solamente por el thread maestro de un equipo. No hay barreras a la entrada o salida de la dicha sección de código. No está permitido saltar al exterior desde un bloque de código ligado a la directiva master.
 
 ```cpp
@@ -549,7 +549,7 @@ El código asociado a la directiva master es ejecutado solamente por el thread m
   structured-block
 ```
 
-## 3.9. Directiva barrier
+## 3.9. Directiva `barrier`
 
 La directiva barrier sincroniza todos los threads de un equipo. Cuando un thread se encuentra con esta directiva, espera hasta que el resto de threads haya llegado a ese punto.
 
@@ -557,11 +557,11 @@ La directiva barrier sincroniza todos los threads de un equipo. Cuando un thread
 #pragma omp barrier new-line
 ```
 
-Compila, ejecuta con 4 threads y observa la salida del programa barrier.cpp. Repite el mismo proceso tras comentar la línea `#pragma omp barrier`.
+Compila, ejecuta con 4 threads y observa la salida del programa barrier.cpp. Repite el mismo proceso tras comentar la línea `#pragma omp barrier`. ¿Podrías conseguir la misma funcionalidad con la directiva `single`?
 
 ```cpp
 /* barrier.cpp */
-#include <omp>
+#include <omp.h>
 #include <iostream>
 
 const unsigned int DIM = 12;
@@ -594,13 +594,13 @@ int main(void){
 }
 ```
 
-## 3.10. Directiva flush
-La directiva flush marca un punto de sincronización donde se requiere una visión consistente de memoria. La lista de argumentos contiene las variables que deben ser enviadas (flush) a memoria para evitar realizar esa tarea con todas las variables del código.
+## 3.10. Directiva `flush`
+La directiva `flush` marca un punto de sincronización donde se requiere una visión consistente de memoria. La lista de argumentos contiene las variables que deben ser enviadas (flush) a memoria para evitar realizar esa tarea con todas las variables del código.
 ```cpp
 #pragma omp flush [memory-order-clause] [(list)] new-line
 ```
 
-## 3.11. Directiva atomic
+## 3.11. Directiva `atomic`
 La directiva atomic asegura que una dirección específica de memoria sea actualizada atómicamente, evitando así su exposición a múltiples escrituras por parte de distintos threads.
 
 ```cpp
@@ -613,7 +613,7 @@ Compila, ejecuta con 4 threads y observa la salida del programa histogram.cpp.
 
 ```cpp
 /* histogram.cpp */
-#include <omp>
+#include <omp.h>
 #include <iostream>
 #include <random>
 
@@ -626,7 +626,6 @@ int main(void){
   int l,i;
   int nthreads, tnumber;
 
-
   std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
   std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
   std::uniform_real_distribution<> dis(1,10); //Configuración del espacio de de generación
@@ -636,11 +635,9 @@ int main(void){
   }
 
   #pragma omp parallel for
-  {
-    for(i=0; i<DIM; i++){
-      #pragma omp atomic
-        histogram[A[i]]++;
-    }
+  for(i=0; i<DIM; i++){
+    //#pragma omp atomic
+    histogram[A[i]]++;
   }
 
   for (i = 0; i < DIM; i++){
@@ -649,70 +646,66 @@ int main(void){
 
   for (i = 0; i < 10; i++){
     std::cout << histogram[i] << " - " << histogram2[i];
-    if (histgram[i] != histogram2[i])
+    if (histogram[i] != histogram2[i]){
       std::cout << " ERROR";
-    std::cout << std:endl;
+    }
+    std::cout << std::endl;
   }
 }
 ```
 
 
-Sin las directivas atomic, varios threads podrían tratar de actualizar la variable `histogram` al mismo tiempo, causando resultados erróneos.  Recompila y reejecuta el código tras comentar la directiva atomic. Observa como falla el calculo del histograma.
+Sin las directivas atomic, varios threads podrían tratar de actualizar la variable `histogram` al mismo tiempo, causando resultados erróneos.  Recompila y reejecuta el código tras comentar la directiva `atomic`. Observa como falla el calculo del histograma.
 
-## 3.12. Directiva ordered
-El código de un bucle asociado a una directiva ordered se ejecuta en el mismo orden que lo haría si las iteraciones se ejecutaran de forma secuencial. La directiva ordered sólo puede aparecer en el contexto de una directiva do o parallel do. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva ordered.
+## 3.12. Directiva `ordered`
+El código de un bucle asociado a una directiva `ordered` se ejecuta en el mismo orden que lo haría si las iteraciones se ejecutaran de forma secuencial. La directiva `ordered` sólo puede aparecer en el contexto de una directiva `for` o `parallel for`. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva ordered.
 ```cpp
 #pragma omp ordered [clause[ [,] clause] ] new-line
   structured-block
 ```
 
-Compila, ejecuta con 4 threads y observa la salida del programa ordered.cpp. Repite el mismo proceso tras comentar las directivas ordered.
+Compila, ejecuta con 4 threads y observa la salida del programa ordered.cpp. Repite el mismo proceso tras comentar las directivas `ordered`.
 
 ```cpp
 /* ordered.cpp */
-#include <omp>
+#include <omp.h>
 #include <iostream>
 #include <random>
 
 const unsigned int N = 1000, M = 4000;
-double X[N][M], Y[N][M], Z[N];
+double X[N][M], Y[M][N], Z[N];
 
 int main(void){
   int j,i;
   int nthreads, tnumber;
-
 
   std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
   std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
   std::uniform_real_distribution<> dis(0.0, 1.0); //Configuración del espacio de de generación
 
   for (int i = 0; i < N; ++i) {
-    for (int j = 0; j < N; ++j) {
+    for (int j = 0; j < M; ++j) {
       X[i][j] = dis(gen);
-      Y[i][j] = dis(gen);
+      Y[j][i] = dis(gen);
     }
     Z[i] = 0.0;
   }
 
   #pragma omp parallel default(shared) private (i,j)
   {
-    #pragma omp for(dynamic, 2) ordered
-    }
-      for ( i=0 ; i < N; ++i){
-        for ( j=0; j < M; ++j){
-          Z[i] = Z[i] + X[i][j] * Y[j][i];
-        }
-        #pragma omp ordered
-        {
-          if(i<21){
-            std::cout << "Z[" << i << "]="<< Z[i] << std::endl;
-          }
-        }
+    #pragma omp for schedule(dynamic, 2) ordered
+    for ( i=0 ; i < N; ++i){
+      for ( j=0; j < M; ++j){
+        Z[i] = Z[i] + X[i][j] * Y[j][i];
+      }
+      #pragma omp ordered
+      if(i<21){
+        std::cout << "Z[" << i << "]="<< Z[i] << std::endl;
       }
     }
   }
 }
-
+```
 
 # 4. Análisis de programas y programación con OpenMP
 
