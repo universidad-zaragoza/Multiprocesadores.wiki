@@ -895,43 +895,92 @@ int main(void){
 
 
 ## 4.3. Sustitución de variables de inducción
+
 La presencia de variables de inducción (variables enteras que son modificadas en cada iteración de un bucle) impide la paralelización de un bucle por dos razones: la variable de inducción es leída y escrita en cada iteración, por tanto genera dependencia entre iteraciones. Además, la referencia a un vector/matriz indexado/a por tales variables impide el correcto análisis del bucle. Para evitar estos problemas, algunos compiladores transforman la variable de inducción y la sustituyen por una expresión dependiente del índice del bucle.
-Teniendo esto en cuenta, analiza el programa ejer4a, indica si el bucle principal puede paralelizarse e inserta las directivas OpenMP adecuadas. Comprueba tu respuesta comparando los resultados de las versiones secuencial y paralela.
-4.4. Reducción
+Teniendo esto en cuenta, analiza el programa `ejer4a`, indica si el bucle principal puede paralelizarse e inserta las directivas OpenMP adecuadas. Comprueba tu respuesta comparando los resultados de las versiones secuencial y paralela.
+
+## 4.4. Reducción
+
 La reducción opera sobre un vector o matriz y produce una variable de dimensión menor. Una reducción causa dependencias entre iteraciones. En algunos casos, este bucle puede paralelizarse, aunque el nivel dinámico de paralelismo se reducirá exponencialmente.
 Analiza el programa ejer5, indica si su bucle principal puede paralelizarse e inserta las directivas OpenMP adecuadas. Verifica tu respuesta comparando los resultados de las versiones secuencial y paralela.
 
-PROGRAM ejer4a
-integer i, j
-real a(200),b(200)
-call random_number(a)
-j = 0
-DO i=1,100
-j = j + 2
-b(j) = a(i)
-ENDDO
-print *,a
-print *,b
-ENDPROGRAM ejer5
-integer i, j
-real a(200),b(200),q
-call random_number(a)
-call random_number(b)
-DO i=1,100
-a(i) = a(i) + b(i)
-q = q + a(i)
-ENDDO
-print *,a
-print *,b
-print *,q
-END
-22
+### Ejercicio 4.a
+
+```cpp
+/* ejer4a.cpp */
+#include <omp.h>
+#include <iostream>
+#include <random>
+
+const unsigned int N = 1000000;
+double A[N], B[N];
+
+int main(void){
+  int nthreads, tnumber;
+  int i, j;
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (i = 0; i < N; ++i) {
+    A[i] = dis(gen);
+  }
+
+  j = 0;
+
+  for (i = 0; i < (N-2); ++i) {
+    j = j + 2;
+    B[j] = A[i];
+  }
+   
+  std::cout << "B[152]=" << B[152] << " A[150]=" << A[150] << std::endl;
+
+}
+```
+
+### Ejercicio 5 
+
+```cpp
+/* ejer5.cpp */
+#include <omp.h>
+#include <iostream>
+#include <random>
+
+const unsigned int N = 1000000;
+double A[N], B[N], q;
+
+int main(void){
+  int nthreads, tnumber;
+  int i, j;
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (i = 0; i < N; ++i) {
+    A[i] = dis(gen);
+    B[i] = dis(gen);
+  }
+
+  j = 0;
+
+  for (int i = 0; i < N; ++i) {
+    A[i] = A[i] + B[i];
+    q = q + A[i];
+  }  
+ 
+  std::cout << "B[150]=" << B[150] << " A[150]=" << A[150] << " q=" << q << std::endl;
+
+}
+```
+
 
 5. Bibliografía
 [1]Rudolf Eigenmann, Jay Hoeflinger. “Parallelizing and Vectorizing Compilers”. Purdue Univ. School of ECE, High-Performance Computing Lab.ECE-HPCLab-99201, Jan 2000.
 Técnicas de análisis y transformación de código para la vectorización y extracción de paralelismo. Incluye una interesante introducción y clasificación de arquitecturas y modelos de lenguajes paralelos. Se entrega con la documentación de la práctica.
 [2]William Blume, Ramon Doallo, Rudolf Eigenmann, John Grout, Jay Hoeflinger, Thomas Lawrence, Jaejin Lee, David Padua, Yunheung Paek, Bill Pottenger, Lawrence Rauchwerger, and Peng Tu. "Advanced Program Restructuring for High-Performance Computers with Polaris", (short version of this paper was published in IEEE Computer, December 1996, pp 78-82)
-23
+
 Resumen de técnicas para la extracción automática de paralelismo.
 [6]Sun Studio 12 OpenMP API User’s Guide: <http://docs.oracle.com/cd/E19205-01/819-5270/>
 
