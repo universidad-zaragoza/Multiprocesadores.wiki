@@ -339,7 +339,12 @@ La directiva parallel for proporciona una forma abreviada de especificar una reg
 ```
 Su semántica es idéntica a la de una directiva parallel seguida de una directiva for, aunque algunas implementaciones pueden generar códigos diferentes. 
 
-El código parfor.cpp ilustra el uso de la directiva parallel for. También muestra el empleo de distintas funciones de tiempos. Compila parfor.cpp y ejecútalo con 1, 2, 4, 8, 16 y 32 threads. Analiza y anota los tiempos de ejecución. Calcula los distintos speedups y comenta los resultados.
+El código parfor.cpp ilustra el uso de la directiva parallel for. También muestra el empleo de distintas funciones de tiempos para C++. Una de ellas, `std::clock`, mide el _CPU time_ que corresponde al tiempo consumido por toda todo el proceso en la CPU. Sin embargo, `std::chrono`, contabiliza el _wall time_ que corresponde con el tiempo real medido para la ejecución. Recordad que para medir el tiempo de un programa se puede utilizar el comando `time`, que se utiliza de la siguiente manera:
+```shell
+$pilgor: time comando_monitorizado
+```
+
+Compila parfor.cpp y ejecútalo con 1, 2, 4, 8, 16 y 32 threads. Analiza y anota los tiempos de ejecución. Calcula los distintos speedups y comenta los resultados.
 
 ```cpp
 /* parfor.cpp */
@@ -351,12 +356,9 @@ El código parfor.cpp ilustra el uso de la directiva parallel for. También mues
 #include <chrono>
 #include <cmath>
 
-
-
 unsigned const int DIM1 = 50000, DIM2=20000;
 double A[DIM1], B[DIM2][DIM1], C[DIM2][DIM1], s;
 double * aux;
-
 
 int main(void){
   clock_t t;
@@ -393,7 +395,6 @@ int main(void){
     }
   }
   
-
   auto t_end2 = std::chrono::high_resolution_clock::now();
   std::clock_t t_end1 = std::clock();
 
@@ -403,15 +404,13 @@ int main(void){
   s = *std::max_element(aux, aux + ((DIM2-1)*DIM1));
   
   std::cout << " - Threads utilizados (omp_get_num_threads): " << nthreadsOMP << std::endl;
-
   std::cout << "Chrono::high_resolution_clock, tiempo transcurrido: " << elapsed_seconds2.count() << std::endl;
   std::cout << "Time, tiempo transcurrido: " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
 
 }
-
 ```
 
-## 3.6. Directiva sections
+## 3.6. Directiva `sections`
 
 La directiva sections define una región de código que contiene una serie de secciones de código que se deben repartir y ejecutar entre los threads de un equipo. Cada sección es ejecutada una vez por uno de los threads del equipo.
 
@@ -430,38 +429,40 @@ Compila el programa sections.cpp. Ejecútalo con 1, 2, 4 y 8 threads y observa s
 
 ```cpp
 /* sections.cpp */
-#include <omp>
+#include <omp.h>
+#include <thread>
+#include <chrono>
 #include <iostream>
-
-
-const unsigned int DIM = 12;
-double A[DIM], B[DIM], C[DIM], D[DIM]
 
 int main(void){
   int tnumber;
-  #pragma omp sections{
+  #pragma omp parallel sections private(tnumber)
+  {
+    #pragma omp section 
+    {
+      tnumber = omp_get_thread_num();
+      std::this_thread::sleep_for (std::chrono::seconds(1));
+      std::cout << "Esta es la sección 1 ejecutada por el thread " + std::to_string(tnumber) << std::endl;
+    }
     #pragma omp section
     {
       tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 1 ejecutada por el thread " << tnumber << std::endl;
+      std::this_thread::sleep_for (std::chrono::seconds(2));
+      std::cout << "Esta es la sección 2 ejecutada por el thread " + std::to_string(tnumber) << std::endl;
     }
-    #pragam omp section
+    #pragma omp section
     {
       tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 2 ejecutada por el thread " << tnumber << std::endl;
+      std::this_thread::sleep_for (std::chrono::seconds(2));
+      std::cout << "Esta es la sección 3 ejecutada por el thread " + std::to_string(tnumber) << std::endl;
     }
-    #pragam omp section
+    #pragma omp section
     {
       tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 3 ejecutada por el thread " << tnumber << std::endl;
-    }
-    #pragam omp section
-    {
-      tnumber = omp_get_thread_num();
-      std::cout << "Esta es la sección 4 ejecutada por el thread " << tnumber << std::endl;
+      std::this_thread::sleep_for (std::chrono::seconds(0));
+      std::cout << "Esta es la sección 4 ejecutada por el thread " + std::to_string(tnumber) << std::endl;
     }
   }
-
 }
 ```
 
