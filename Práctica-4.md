@@ -38,7 +38,7 @@ A continuación se presenta un estudio de OpenMP que se basa en el publicado por
 
 El API de OpenMP usa el modelo fork-join de ejecución paralela (ver Figura 1) . Un programa OpenMP comienza con un único thread, llamado master thread, que ejecuta el código de forma secuencial. Cuando el master thread se encuentra con una directiva OpenMP que indica el comienzo de una región paralela, crea un equipo (team) de threads y se convierte en el master thread del nuevo equipo. Las instrucciones del programa dentro de la región paralela son ejecutadas en paralelo por cada thread del equipo. Al finalizar la región paralela, los threads del equipo se sincronizan y sólo el master thread continúa con la ejecución del programa.
 
-![fork-join](https://user-images.githubusercontent.com/26439519/112525496-3b5af580-8da1-11eb-80af-71586e66d26b.gif)
+![OpenMP](https://user-images.githubusercontent.com/26439519/113176652-04775a80-924d-11eb-9e5b-4b8726c85a5c.png)
 Figura 1. Modelo de ejecución de OpenMP.
 
 El número de threads creados al entrar en una región paralela puede controlarse por medio de una variable de entorno o por una función llamada desde el programa. Dentro de una región paralela puede definirse otra región paralela anidada en la cual cada thread de la región original se convierte en el master de su propio equipo de threads. El grado de paralelismo de un código OpenMP depende del propio código, del número de procesadores y del sistema operativo. En ningún caso se garantiza que cada thread se ejecute en un procesador diferente.
