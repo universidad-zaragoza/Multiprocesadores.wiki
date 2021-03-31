@@ -3,6 +3,8 @@
 ## Resumen
 El objetivo de esta práctica es presentar OpenMP, un modelo de programación paralela en máquinas de memoria compartida. OpenMP permite explicitar las zonas de código paralelo mediante directivas de compilación. Tras describir el entorno de trabajo, se realizará un estudio teórico y práctico que presenta y ejercita el modelo de ejecución de OpenMP y sus directivas básicas. Finalmente se plantean códigos en los que debe analizarse la viabilidad de su ejecución en paralelo y en su caso paralelizar mediante directivas OpenMP.
 
+***Importante***: Cualquier propuesta de mejora en esta sesión de laboratorio es bienvenida.
+
 ## Índice:
 1. OpenMP
 2. Entorno de trabajo
@@ -976,15 +978,7 @@ int main(void){
 ```
 
 
-5. Bibliografía
-[1]Rudolf Eigenmann, Jay Hoeflinger. “Parallelizing and Vectorizing Compilers”. Purdue Univ. School of ECE, High-Performance Computing Lab.ECE-HPCLab-99201, Jan 2000.
-Técnicas de análisis y transformación de código para la vectorización y extracción de paralelismo. Incluye una interesante introducción y clasificación de arquitecturas y modelos de lenguajes paralelos. Se entrega con la documentación de la práctica.
-[2]William Blume, Ramon Doallo, Rudolf Eigenmann, John Grout, Jay Hoeflinger, Thomas Lawrence, Jaejin Lee, David Padua, Yunheung Paek, Bill Pottenger, Lawrence Rauchwerger, and Peng Tu. "Advanced Program Restructuring for High-Performance Computers with Polaris", (short version of this paper was published in IEEE Computer, December 1996, pp 78-82)
-
-Resumen de técnicas para la extracción automática de paralelismo.
-[6]Sun Studio 12 OpenMP API User’s Guide: <http://docs.oracle.com/cd/E19205-01/819-5270/>
-
-
+#5. Bibliografía
 
 # Bibliografía
 <a id="3">[3]</a> 
@@ -995,3 +989,12 @@ Tutorial de OpenMP: <http://www.nersc.gov/nusers/help/tutorials/openmp/>
 
 <a id="5">[5]</a> 
 API de OpenMP (versión 5.0): <https://www.openmp.org/wp-content/uploads/OpenMP-API-Specification-5.0.pdf>
+
+* Rudolf Eigenmann, Jay Hoeflinger. “Parallelizing and Vectorizing Compilers”. Purdue Univ. School of ECE, High-Performance Computing Lab.ECE-HPCLab-99201, Jan 2000.
+
+* Técnicas de análisis y transformación de código para la vectorización y extracción de paralelismo. Incluye una interesante introducción y clasificación de arquitecturas y modelos de lenguajes paralelos. Se entrega con la documentación de la práctica.
+William Blume, Ramon Doallo, Rudolf Eigenmann, John Grout, Jay Hoeflinger, Thomas Lawrence, Jaejin Lee, David Padua, Yunheung Paek, Bill Pottenger, Lawrence Rauchwerger, and Peng Tu. "Advanced Program Restructuring for High-Performance Computers with Polaris", (short version of this paper was published in IEEE Computer, December 1996, pp 78-82)
+
+* Resumen de técnicas para la extracción automática de paralelismo.
+Sun Studio 12 OpenMP API User’s Guide: <http://docs.oracle.com/cd/E19205-01/819-5270/>
+
