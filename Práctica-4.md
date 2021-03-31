@@ -466,79 +466,78 @@ int main(void){
 }
 ```
 
-## 3.7. Directiva single
+## 3.7. Directiva `single`
 
-La directiva single especifica que el código asociado debe ejecutarse solamente por un thread del equipo. Los threads que no ejecutan el código indicado por la directiva single deben esperar en la directiva end single a menos que se especifique nowait. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva single.
+La directiva single especifica que el código asociado debe ejecutarse solamente por un thread del equipo. Los threads que no ejecutan el código indicado por la directiva single deben esperar en la directiva end single (al final del bloque básico) a menos que se especifique nowait. No está permitido saltar (branch) al exterior desde un bloque de código ligado a la directiva single.
+
 ```cpp
 #pragma omp single [clause[ [,] clause] ... ] new-line
  structured-block
 ```
 
-Compila, ejecuta con 4 threads y observa la salida del programa single.cpp. 
+Compila, ejecuta con 4 threads y observa la salida del programa single.cpp. Luego prueba a comentar la directiva `single`.
 
 ```cpp
 /* single.cpp */
-#include <omp>
+#include <omp.h>
 #include <iostream>
-#include <ifstream>
 
-const unsigned int DIM = 12;
+const unsigned int DIM = 12000000;
 double A[DIM], B[DIM], C[DIM], D[DIM];
 
 int main(void){
   int tnumber;
   double summed = 0.0;
 
-  #pragma omp sections{
+  #pragma omp parallel sections shared(A,B,C,D) 
+  {
     #pragma omp section
     {
-      for (int i; i < DIM; i++){
+      for (int i=0; i < DIM; i++){
         A[i] = 1.0;
       }
     }
     #pragma omp section
     {
-      for (int i; i < DIM; i++){
+      for (int i=0; i < DIM; i++){
         B[i] = 1.0;
       }
     }
     #pragma omp section
     {
-      for (int i; i < DIM; i++){
+      for (int i=0; i < DIM; i++){
         C[i] = 1.0;
       }
     }
     #pragma omp section
     {
-      for (int i; i < DIM; i++){
+      for (int i=0; i < DIM; i++){
         D[i] = 1.0;
       }
     }
   }
 
-  #pragma omp single
+  #pragma omp parallel shared(summed) 
   {
-    double ra=0.0, rb=0.0, rc=0.0;
-    for (int i=0; i < DIM; i++){
-      ra += A[i];
-      rb += B[i];
-      rc += C[i];
-    }
-    summed = ra + rb + rc;
-    std::cout << "Resultado de la suma es: " << summed << std::endl;
-  }
+    #pragma omp single 
+    {
+      for (int i=0; i < DIM; i++){
+        summed = summed + A[i];
+        summed = summed + B[i];
+        summed = summed + C[i];
+      }
+      std::cout << "Resultado de la suma es: " << summed << std::endl;
+    } //los threads esperan aqui
 
-  #pragma omp parallel for schedule(static, 4)
-  {
+    #pragma omp for schedule(static, 4)
     for (int i = 0; i < DIM; i++){
       D[i] =  A[i] + B[i] * C[i];
     }
   }
 
-  for (int i = 0; i < DIM; i++){
-    std::cout << "D[" << i << "]="<< D[i] << std::endl;
+  for (int i = 0; i < 12; i++){
+    std::cout << "D[" << i << "]="<< std::fixed <<D[i] << std::endl;
   }
-  
 }
 ```
 
