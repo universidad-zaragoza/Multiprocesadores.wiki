@@ -710,86 +710,191 @@ int main(void){
 # 4. Análisis de programas y programación con OpenMP
 
 En los siguientes subapartados se plantean unos códigos que contienen bucles. En todos los casos hay un bucle de inicialización y otro de trabajo. Descartaremos los bucles de inicialización y nos centraremos en los bucles de trabajo. Algunos de estos bucles son susceptibles de ser ejecutados en paralelo y otros tienen dependencias que impiden su paralelización. El trabajo consiste en analizar los bucles y, en aquellos casos que sea posible, insertar las directivas de compilación OpenMP adecuadas. Después se compilarán dichos programas en secuencial y paralelo y finalmente se ejecutarán para verificar la corrección de las directivas insertadas.
-Los programas Fortran utilizados en los experimentos y los scripts para su compilación están en Moodle y en:
-hendrix://home/chus/pub_code/p42.tar.gz
-Las órdenes para copiar este fichero en vuestro $HOME, descomprimirlo y desagruparlo son:
-cp /home/chus/pub_code/p42.tar.gz $HOME
-gtar p42.tar.gz
-4.1. Análisis de dependencias
+
+Los programas que utilizaremos en los experimentos y los scripts para su compilación los podréis encontrar en la carpeta parte2 del repositorio de la práctica. 
+
+## 4.1. Análisis de dependencias
 El análisis de dependencias es una técnica necesaria para extraer paralelismo. Se inspecciona si dos o más referencias acceden a la misma posición de memoria. Si sucede tal hecho, al menos una de las referencias es una escritura, y pertenece a una iteración distinta a la de las lecturas, entonces el bucle no puede ser ejecutado en paralelo (dependencia entre iteraciones).
 
-Teniendo esto en cuenta, analiza los programas ejer2a, ejer2b y ejer2c, indica cuál de sus bucles principales (no los de inicialización1) puede paralelizarse e inserta las directivas OpenMP adecuadas. Comprueba tus respuestas comparando los resultados de las versiones secuencial y paralela de los programas.PROGRAM ejer2a
-integer i
-real a(500), b(500), c(500)
-call random_number(a)
-call random_number(b)
-DO i=1,500
-c(i) = 0
-ENDDO
-DO i=1,200
-a(2*i) = b(i)
-c(2*i) = a(2*i)
-c(2*i + 1) = a(2*i + 1)
-ENDDO
-print *,a
-print *,b
-print *,c
-END
-PROGRAM ejer2b
-integer i
-real a(400), b(400)
-call random_number(a)
-DO i=2,200
-b(i) = a(i) - a(i-1)
-ENDDO
-print *,a
-print *,b
-END
+Teniendo esto en cuenta, analiza los programas ejer2a, ejer2b y ejer2c, indica cuál de sus bucles principales (no los de inicialización) puede paralelizarse e inserta las directivas OpenMP adecuadas. Comprueba tus respuestas comparando los resultados de las versiones secuencial y paralela de los programas.
 
-PROGRAM ejer2c
-integer i
-real a(200)
-call random_number(a)
-DO i=2,200
-a(i) = a(i) - a(i-1)
-ENDDO
-print *,a
-END
-20
-4.2. Privatización
-Existen transformaciones que eliminan las dependencias falsas (dependencias de salida y antidependencias). Por ejemplo, en el código ejer3a, todas las iteraciones del bucle principal escriben y leen la variable t, así que existen dependencias entre iteraciones (lcd, loop carried dependences). Sin embargo, cada iteración utiliza el valor de t como almacén de un valor temporal que no se emplea en las demás iteraciones. Esta dependencia puede eliminarse dando a cada iteración una copia de t. A esta técnica se le denomina expansión escalar, la dimensión de la variable expandida es igual a la del resto de estructura de datos. Alternativamente, puede indicarse que sólo es necesaria una copia de tpor thread, esta técnica se denomina privatización, y está soportada por OpenMP.
-Considerando lo anterior, analiza los programas ejer3a y ejer3b, indica qué bucles pueden paralelizarse e inserta las directivas OpenMP adecuadas. Comprueba tus respuestas comparando los resultados de las versiones secuencial y paralela de los programas..PROGRAM ejer3a
-integer i
-real a(200),b(200),c(200)
-call random_number(a)
-DO i=1,200
-t = a(i)
-b(i) = t + t**2
-c(i) = t + 2
-ENDDO
-print *,a
-print *,b
-print *,c
-END
+Otra alternativa consiste en indicarle al compilador que analice el código y genere código paralelo en los bucles for. Las dos opciones que debéis tener en cuenta son : '-floop-parallelize-all y -ftree-parallelize-loops=n'. Busca su descripción en el manual del compilador. Para saber mas sobre la generación automática de código paralelo en GCC, podéis empezar por el siguiente enlace [Graphite](https://gcc.gnu.org/wiki/AutoParInGCC).
 
-PROGRAM ejer3b
-integer i
-real a(200,200),b(200,200),c(200,200),t(200)
-call random_number(a)
-call random_number(b)
-call random_number(c)
-DO i=1,200
-DO j=1,200
-t(j) = a(i,j)+ b(i,j)
-c(i,j) = t(j) + c(i,j)
-ENDDO
-ENDDO
-print *,a
-print *,b
-print *,c
-END
-21
-4.3. Sustitución de variables de inducción
+Nota: echa un vistazo a los scripts 'compomp.sh' y 'compnoomp.sh' disponibles en el directorio 'parte2' del repositorio.
+
+### Ejercicio 2.a
+```cpp
+/* ordered.cpp */
+#include <omp.h>
+#include <iostream>
+#include <random>
+
+const unsigned int N = 1000000;
+double A[N], B[N], C[N];
+
+int main(void){
+  int nthreads, tnumber;
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (int i = 0; i < N; ++i) {
+    A[i] = dis(gen);
+    B[i] = dis(gen);
+    C[i] = 0.0;
+  }
+  
+  for (int i = 0; i < N; ++i) {
+    A[i] = A[i] + B[i]/2.0;
+  }
+  
+  for (int i=0 ; i < N; ++i){
+    A[2*i] = B[i];
+    C[2*i] = A[2*i];
+    C[2*i + 1] = A[2*i + 1];
+  }
+  
+  std::cout << "A[150]=" << A[150] << " B[150]=" << B[150] << "C[150]=" << C[150] << std::endl;
+}
+```
+### Ejercicio 2.b
+```cpp
+/* ejer2b.cpp */
+#include <omp.h>
+#include <iostream>
+#include <random>
+
+const unsigned int N = 1000000;
+double A[N], B[N];
+
+int main(void){
+  int nthreads, tnumber;
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (int i = 0; i < N; ++i) {
+    A[i] = dis(gen);
+  }
+  
+  for (int i = 1; i < N; ++i) {
+    B[i] = A[i] - A[i-1];
+  }
+  
+  std::cout << "A[150]=" << A[150] << "A[149]=" << A[149] << "B[150]=" << B[150] << std::endl;
+
+}
+```
+### Ejercicio 2.c
+```cpp
+/* ejer2c.cpp */
+#include <omp.h>
+#include <iostream>
+#include <random>
+
+const unsigned int N = 1000000;
+double A[N];
+
+int main(void){
+  int nthreads, tnumber;
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (int i = 0; i < N; ++i) {
+    A[i] = dis(gen);
+  }
+  
+  for (int i = 1; i < N; ++i) {
+    A[i] = A[i] - A[i-1];
+  }
+  
+  std::cout << "A[150]=" << A[150] << std::endl;
+
+}
+```
+
+
+## 4.2. Privatización
+Existen transformaciones que eliminan las dependencias falsas (dependencias de salida y antidependencias). Por ejemplo, en el código `ejer3a`, todas las iteraciones del bucle principal escriben y leen la variable `t`, así que existen dependencias entre iteraciones (lcd, loop carried dependences). Sin embargo, cada iteración utiliza el valor de `t` como almacén de un valor temporal que no se emplea en las demás iteraciones. Esta dependencia puede eliminarse dando a cada iteración una copia de `t`. A esta técnica se le denomina expansión escalar, la dimensión de la variable expandida es igual a la del resto de estructura de datos. Alternativamente, puede indicarse que sólo es necesaria una copia de `t`por thread, esta técnica se denomina privatización, y está soportada por OpenMP.
+
+Considerando lo anterior, analiza los programas ejer3a y ejer3b, indica qué bucles pueden paralelizarse e inserta las directivas OpenMP adecuadas. Comprueba tus respuestas comparando los resultados de las versiones secuencial y paralela de los programas.
+
+### Ejercicio 3.a
+```cpp
+/* ejer3a.cpp */
+#include <omp.h>
+#include <iostream>
+#include <random>
+#include <math.h>
+
+const unsigned int N = 1000000;
+double A[N], B[N], C[N];
+
+int main(void){
+  int nthreads, tnumber;
+  double t;
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (int i = 0; i < N; ++i) {
+    A[i] = dis(gen);
+  }
+  
+  for (int i = 1; i < N; ++i) {
+    t = A[i];
+    B[i] = t + pow(t, 2);
+    C[i] = t + 2.0;
+  }
+  
+  std::cout << "B[150]=" << B[150] << "C[150]=" << C[150] << "A[150]=" << A[150] << std::endl;
+
+}
+```
+### Ejercico 3.b
+```cpp
+/* ejer3b.cpp */
+#include <omp.h>
+#include <iostream>
+#include <random>
+#include <math.h>
+
+const unsigned int N = 1000000;
+double A[N][N], B[N][N], C[N][N], t[N];
+
+int main(void){
+  int nthreads, tnumber;
+
+  std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
+  std::mt19937 gen(rd()); // Sembrado de  mersenne_twister_engine con rd()
+  std::uniform_real_distribution<> dis(0.0, 100.0); //Configuración del espacio de de generación
+
+  for (int i = 0; i < N; ++i) {
+    for (int j = 0; j < N; ++j){
+      A[i][j] = dis(gen);
+      B[i][j] = dis(gen);
+      C[i][j] = dis(gen);
+    }
+  }
+
+  for (int i = 0; i < N; ++i) {
+    for (int j = 0; j < N; ++j){
+      t[j] = A[i][j] + B[i][j];
+      C[i][j] = t[j] + C[i][j];
+    }
+  }
+  
+  std::cout << "B[150][150]=" << B[150][150] << "C[150][150]=" << C[150][150] << "A[150][150]=" << A[150][150] << std::endl;
+
+}
+```
+
+
+## 4.3. Sustitución de variables de inducción
 La presencia de variables de inducción (variables enteras que son modificadas en cada iteración de un bucle) impide la paralelización de un bucle por dos razones: la variable de inducción es leída y escrita en cada iteración, por tanto genera dependencia entre iteraciones. Además, la referencia a un vector/matriz indexado/a por tales variables impide el correcto análisis del bucle. Para evitar estos problemas, algunos compiladores transforman la variable de inducción y la sustituyen por una expresión dependiente del índice del bucle.
 Teniendo esto en cuenta, analiza el programa ejer4a, indica si el bucle principal puede paralelizarse e inserta las directivas OpenMP adecuadas. Comprueba tu respuesta comparando los resultados de las versiones secuencial y paralela.
 4.4. Reducción
