@@ -3,7 +3,7 @@
 ## Resumen
 El objetivo de esta práctica es presentar OpenMP, un modelo de programación paralela en máquinas de memoria compartida. OpenMP permite explicitar las zonas de código paralelo mediante directivas de compilación. Tras describir el entorno de trabajo, se realizará un estudio teórico y práctico que presenta y ejercita el modelo de ejecución de OpenMP y sus directivas básicas. Finalmente se plantean códigos en los que debe analizarse la viabilidad de su ejecución en paralelo y en su caso paralelizar mediante directivas OpenMP.
 
-***Importante***: Cualquier propuesta de mejora en esta sesión de laboratorio es bienvenida.
+***Importante***: Cualquier propuesta de mejora o error en el material de esta sesión de laboratorio es bienvenida. Gracias!
 
 ## Índice:
 1. OpenMP
