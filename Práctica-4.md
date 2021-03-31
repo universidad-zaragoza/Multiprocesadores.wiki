@@ -261,7 +261,7 @@ int main(void){
 }
 ```
 
-## 3.4. Directiva for
+## 3.4. Directiva `for`
 
 La directiva for especifica que las iteraciones del bucle (for) que se encuentra inmediatamente a continuación deben repartirse entre los distintos threads del equipo. Esta directiva debe estar en una región paralela ya que por sí misma no crea los threads necesarios para ejecutar el bucle en paralelo.
 
@@ -285,7 +285,7 @@ Compila el código fordir.cpp. Ejecútalo con 2 threads y analiza la salida. Ver
 
 ```cpp
 /* fordir.cpp */
-#include <omp>
+#include <omp.h>
 #include <iostream>
 #include <random>
 #include <algorithm>
@@ -296,7 +296,7 @@ double A[DIM], B[DIM], s;
 
 
 int main(void){
-  int i,l;
+  int i;
   int nthreads, tnumber;
 
   std::random_device rd;  // Se utilizará para sembrar el generador de aleatorios
@@ -308,57 +308,54 @@ int main(void){
     B[n] = dis(gen);
   }
 
-  #pragma omp parallel default (private) shared(A,B)
+  #pragma omp parallel private(nthreads,tnumber) shared(A,B)
   {
     #pragma omp for schedule (static,4)
-    {
-      for (int n = 2; n <= DIM; n++){
-        B[n] = (A[n] - A[n-1]) / 2.0;
-        nthreads = omp_get_num_threads();
-        tnumber = omp_get_thread_num();
-        std::cout << "Thread" << tnumber << " de " << nthreads << " tiene N=" << n << std::endl;
-      } 
-    }
+    for (int n = 2; n <= DIM; n++){
+      B[n] = (A[n] - A[n-1]) / 2.0;
+      nthreads = omp_get_num_threads();
+      tnumber = omp_get_thread_num();
+      std::cout << "Thread-" + std::to_string(tnumber) + " de " + std::to_string(nthreads) + " tiene N=" + std::to_string(n) << std::endl;
+    } 
+    
   }
 
   s = *std::max_element(B, B+DIM);
-  l = std::max_element(B, B+DIM);
-  
-  std::cout << "Máximo gradiente: " << s << " posicion: " << l << std::endl;
+  auto l = std::max_element(B, B+DIM);
+  std::cout << "Máximo gradiente: " << std::to_string(s) << " posicion: " << (l-B) << std::endl;
 
 }
 ```
 
-
-
 La siguiente tarea es modificar el tamaño de los bloques de iteraciones (chunks) que se reparten a los threads. Observa que efectivamente cambia la asignación de iteraciones. Prueba a ejecutar el programa con 8, 16 y 32 threads (tendrás que cambiar el valor de DIM).
 Por último, comenta las líneas correspondientes al `#pragma omp for ... { }` para observar que todos threads ejecutan el bucle completo.
 
-## 3.5. Directiva parallel for
+## 3.5. Directiva `parallel for`
 
 La directiva parallel for proporciona una forma abreviada de especificar una región paralela que contiene un bucle for.
 ```cpp
 #pragma omp parallel for [clause[ [,] clause] ... ] new-line
   for-loops
 ```
-
 Su semántica es idéntica a la de una directiva parallel seguida de una directiva for, aunque algunas implementaciones pueden generar códigos diferentes. 
 
 El código parfor.cpp ilustra el uso de la directiva parallel for. También muestra el empleo de distintas funciones de tiempos. Compila parfor.cpp y ejecútalo con 1, 2, 4, 8, 16 y 32 threads. Analiza y anota los tiempos de ejecución. Calcula los distintos speedups y comenta los resultados.
 
 ```cpp
 /* parfor.cpp */
-#include <omp>
+#include <omp.h>
 #include <iostream>
 #include <random>
 #include <algorithm>
-#include <time>
+#include <ctime>
 #include <chrono>
+#include <cmath>
 
 
 
-unsigned const int DIM1 = 500, DIM2=200;
+unsigned const int DIM1 = 50000, DIM2=20000;
 double A[DIM1], B[DIM2][DIM1], C[DIM2][DIM1], s;
+double * aux;
 
 
 int main(void){
@@ -377,46 +374,41 @@ int main(void){
   maxnthreads=omp_get_max_threads();
   numprocsOMP=omp_get_num_procs();
 
-  // omp_set_dynamic(true);
+  //omp_set_dynamic(true);
 
   std::cout << "Entorno de Ejecución:" << std::endl;
   std::cout << " - Máximo nº de threads disponibles (omp_get_max_threads): " << maxnthreads << std::endl;
   std::cout << " - Nº de procesadores disponibles (omp_get_num_procs): " << numprocsOMP << std::endl;
 
-  clock_t t_start = clock();
-  auto start = std::chrono::system_clock::now();
-  auto start2 = std::chrono::high_resolution_clock::now();
+  std::clock_t t_start1 = std::clock();
+  auto t_start2 = std::chrono::high_resolution_clock::now();
 
-  #pragma parallel for schedule(runtime) private(i,j) shared (A,B,C,nthreadsOMP)
-  {
-    for (j=0; j<DIM2; j++){
-      nthreadsOMP = omp_get_num_threads();
-      for (i = 1; i<DIM1; i++){
-        B[j][i] = ((A[i]+A[i-1])/2.0)/sqrt(A[i]);
-        C[j][i] = sqrt(A[i]*2) / (A[i] - (A[i]/2.0));
-        B[j][i] = C[j][i] * ( B[j][i] ^2) * sin(A[i]);
+  #pragma omp parallel for schedule(runtime) private(i,j) shared (A,B,C,nthreadsOMP)
+  for (j=0; j<DIM2; j++){
+    nthreadsOMP = omp_get_num_threads();
+    for (i = 1; i<DIM1; i++){
+      B[j][i] = ((A[i]+A[i-1])/2.0)/sqrt(A[i]);
+      C[j][i] = sqrt(A[i]*2) / (A[i] - (A[i]/2.0));
+      B[j][i] = C[j][i] * std::pow(B[j][i],2) * sin(A[i]);
     }
   }
   
 
-  auto end = std::chrono::system_clock::now();
-  auto end2 = std::chrono::high_resolution_clock::now();
-  clock_t t_end = clock();
+  auto t_end2 = std::chrono::high_resolution_clock::now();
+  std::clock_t t_end1 = std::clock();
 
-  std::chrono::duration<double> elapsed_seconds = end-start;
-  std::chrono::duration<double> elapsed_seconds2 = end2-start2;
-  std::time_t end_time = std::chrono::system_clock::to_time_t(end);
+  std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
 
-
-  s = *std::max_element(B, B+DIM1+DIM2);
+  double *aux = (double *) B;
+  s = *std::max_element(aux, aux + ((DIM2-1)*DIM1));
   
   std::cout << " - Threads utilizados (omp_get_num_threads): " << nthreadsOMP << std::endl;
 
-  std::cout << "Chrono::system_clock, tiempo transcurrido: " << elapsed_seconds.count() << std::endl;
-  std::cout << "Chrono::high_resolution_clock, tiempo transcurrido: " << elapsed_seconds.count() << std::endl;
-  std::cout << "Time, tiempo transcurrido: " << (((float)(t_end-t_start))/CLOCKS_PER_SEC) << std::endl;
+  std::cout << "Chrono::high_resolution_clock, tiempo transcurrido: " << elapsed_seconds2.count() << std::endl;
+  std::cout << "Time, tiempo transcurrido: " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
 
 }
+
 ```
 
 ## 3.6. Directiva sections
