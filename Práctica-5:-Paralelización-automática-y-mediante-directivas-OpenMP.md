@@ -59,6 +59,8 @@ void main(int argc, char **argv){
   int i;
   int count1, count2, cr;
 
+  nsubintervals = atof(argv[1]);
+
   std::cout << "Nº de procesadores: 1" << std::endl;
   std::cout << "Nª de threads: 1" << std::endl;
   std::cout << "Resolución de los relojes:" << std::endl;
@@ -118,6 +120,8 @@ void main(int argc, char **argv){
   int i;
   int count1, count2, cr;
 
+  nsubintervals = atof(argv[1]);
+
   std::cout << "Nº de procesadores: 1" << std::endl;
   std::cout << "Nª de threads: 1" << std::endl;
   std::cout << "Resolución de los relojes:" << std::endl;
@@ -169,50 +173,100 @@ Compila el programa pi_unroll4.cpp con las mismas opciones que el programa anter
 Ejecuta el binario generado. A partir del tiempo de ejecución, calcula el rendimiento en MFLOPS y la mejora
 (speedup) respecto el código del experimento 1.
 
-## 3.3. Experimento 3
+## 3.3. Experimento 3: reducción del número de operaciones
 
-El algoritmo puede ejecutarse efectuando menos operaciones de coma flotante. Para ello, aplicamos una optimización
-manual: el valor de x al comienzo de cada iteración se calcula a partir del su valor en la iteración anterior. El código
-resultante del bucle se muestra a continuación:
-x = 0.5*subinterval
-DO i = 1,nsubintervals,4
-varea(1) = varea(1) + 4.0/(1.0 + x*x)
-x = x + subinterval
-varea(2) = varea(2) + 4.0/(1.0 + x*x)
-x = x + subinterval
-varea(3) = varea(3) + 4.0/(1.0 + x*x)
-x = x + subinterval
-varea(4) = varea(4) + 4.0/(1.0 + x*x)
-x = x + subinterval
-ENDDO
-Compila este programa (pi_g4p.f90) y analiza las anotaciones del compilador.
-Ejecuta esta nueva versión del programa. Calcula el rendimiento en MFLOPS y la mejora (speedup) respecto el
-código del experimento 1.
+El algoritmo puede ejecutarse efectuando menos operaciones de coma flotante. Para ello, aplicamos una optimización manual: el valor de x al comienzo de cada iteración se calcula a partir del su valor en la iteración anterior. El código resultante del bucle se muestra a continuación:
+
+```cpp
+#include <iostream>
+#include <ctime>
+#include <chrono>
+
+void main(int argc, char **argv){
+  double nsubintervals;
+  double x, pi, varea[4], subinterval;
+  int i;
+  int count1, count2, cr;
+
+  nsubintervals = atof(argv[1]);
+
+  std::cout << "Nº de procesadores: 1" << std::endl;
+  std::cout << "Nª de threads: 1" << std::endl;
+  std::cout << "Resolución de los relojes:" << std::endl;
+  std::cout << " - system_clock(std::clock): " << 1e6/CLOCKS_PER_SEC << " us -- " << CLOCKS_PER_SEC/1e6 << " MHz" << std::endl;
+
+  std::clock_t t_start1 = std::clock();
+  auto t_start2 = std::chrono::high_resolution_clock::now();
+
+  subinterval = 1.0 / nsubintervals;
+  varea[0] = 0.0;
+  varea[1] = 0.0;
+  varea[2] = 0.0;
+  varea[3] = 0.0;
+
+  x = 0.5*subinterval
+  for (int i = 0; i < nsubintervals; i+=4){
+    varea[0] = varea[0] + 4.0/(1.0 + x*x);   
+    x = x + subinterval;
+    varea[1] = varea[1] + 4.0/(1.0 + x*x);   
+    x = x + subinterval;
+    varea[2] = varea[2] + 4.0/(1.0 + x*x);   
+    x = x + subinterval;
+    varea[3] = varea[3] + 4.0/(1.0 + x*x);   
+    x = x + subinterval;
+  }
+
+  pi = subinterval * (varea[0] + varea[1] + varea[2] + varea[3]);
+
+  auto t_end2 = std::chrono::high_resolution_clock::now();
+  std::clock_t t_end1 = std::clock();
+  std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
+
+  std::cout << "***************************************" << std:endl;
+  std::cout << " PIcalculado =" << pi << std:endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
+  std::cout << std:endl;
+  std::cout << "*** tiempos ***" << std:endl;
+  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
+  std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
+  std::cout << "-----------------------------------------" << std:endl;
+
+}
+
+```
+
+Compila este programa que se encuentra en el fichero pi_unroll4_reduccion.cpp. 
+
+????? objdump ???? y analiza las anotaciones del compilador.
+
+
+Ejecuta esta nueva versión del programa. Calcula el rendimiento en MFLOPS y la mejora (speedup) respecto el código del experimento 1.
 
 # 4. Ejecución paralela
 
 ## 4.1. Paralelización automática por parte del compilador
 
-Compila el código pi.f90 con las opciones necesarias para que el bucle de cálculo se paralelice de forma automática
-y la salida del compilador muestre los bucles paralelizados.
-Tendrás que buscar dichas opciones en la documentación de Sun Studio Collection 12:
-http://docs.oracle.com/cd/E19205-01/index.html
-Analiza la salida del compilador. Observa más detalles del proceso de compilación mediante el análisis de las
-anotaciones del compilador en el código fuente.
-Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. Recuerda que la variable de entorno OMP_NUM_THREADS
-controla el número de threads que van a ejecutar un programa compilado para ejecución paralela. Su valor por
-defecto en hendrix es 1. Para más información sobre ejecución paralela, consulta el capítulo “Parallelization” del
-documento “Sun Studio 12: Fortran Programming Guide”:
+Compila el código pi.cpp con las opciones necesarias para que el bucle de cálculo se paralelice de forma automática y la salida del compilador muestre los bucles paralelizados. Tendrás que buscar dichas opciones en la documentación de GCC ($> man gcc).
 
-http://docs.oracle.com/cd/E19205-01/819-5262/aeuie/index.html
+????? Analiza la salida del compilador. Observa más detalles del proceso de compilación mediante el análisis de las anotaciones del compilador en el código fuente.
+
+Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. Recuerda que la variable de entorno OMP_NUM_THREADS controla el número de threads que van a ejecutar un programa compilado para ejecución paralela. 
 
 Al respecto de los tiempos de ejecución observados:
-* ¿Cuál es la diferencia entre los tiempos que devuelven las funciones dtime() y etime()?
+* ¿Cuál es la diferencia entre los tiempos que devuelven las funciones std::...::now y std::clock ?
 * Compara el tiempo de ejecución de 1 thread con el obtenido por la versión secuencial (experimento 1).
 * Calcula el rendimiento en MFLOPS alcanzado en cada ejecución.
 * Calcula las aceleraciones (speedups) respecto a la ejecución de este código con 1 procesador.
 * Trata de relacionar los speedups con las características de hendrix.
 
+```cpp
+#include <iostream>
+#include <ctime>
+#include <chrono>
+
+void main(int argc, char **argv){
+}
+```
 PROGRAM PI_F90
 IMPLICIT NONE
 real(8), PARAMETER:: nsubintervals=100000000
