@@ -263,157 +263,92 @@ Al respecto de los tiempos de ejecución observados:
 #include <iostream>
 #include <ctime>
 #include <chrono>
+#include <thread>
 
 void main(int argc, char **argv){
+  double nsubintervals;
+  double x, pi, area, subinterval;
+  int i, count1, count2, cr;
+  int num_procs, num_threads;
+  int nprocs, nthreads;
+
+  nsubintervals = atof(argv[1]);
+  nprocs = std::thread::hardware_concurrency();
+
+  std::cout << "Nº de procesadores: " << nprocs << std::endl;
+  std::cout << "Nª de threads: " << nprocs << std::endl;
+  std::cout << "Resolución de los relojes:" << std::endl;
+  std::cout << " - system_clock(std::clock): " << 1e6/CLOCKS_PER_SEC << " us -- " << CLOCKS_PER_SEC/1e6 << " MHz" << std::endl;
+
+  std::clock_t t_start1 = std::clock();
+  auto t_start2 = std::chrono::high_resolution_clock::now();
+
+  subinterval = 1.0 / nsubintervals;
+  area = 0.0;
+
+  for (int i = 0; i < nsubintervals; i++){
+    double x = (i-0.5)*subinterval;  // S1
+    area = area + 4.0/(1.0 + x*x);   // S2
+  }
+
+  pi = subinterval*area;
+
+  auto t_end2 = std::chrono::high_resolution_clock::now();
+  std::clock_t t_end1 = std::clock();
+  std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
+
+  std::cout << "***************************************" << std:endl;
+  std::cout << " PIcalculado =" << pi << std:endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
+  std::cout << std:endl;
+  std::cout << "*** tiempos ***" << std:endl;
+  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
+  std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
+  std::cout << "-----------------------------------------" << std:endl;
+
 }
 ```
-PROGRAM PI_F90
-IMPLICIT NONE
-real(8), PARAMETER:: nsubintervals=100000000
-real(8) x, pi, area, subinterval
-integer i, count1, count2, cr
-integer num_procs, num_threads ! funciones
-integer nprocs, nthreads ! variables
-real etime, dtime
-real t1, t2, tarray1(2), tarray2(2)
-! nprocs = num_procs()
-! nthreads = num_threads()
-call system_clock(count_rate = cr)
-print *," "
-! print *,"Nº de procesadores"
-! print *,"- num_procs: ",nprocs
-! print *,"Nº de threads"
-! print *,"- num_threads:", nthreads
-print *,"Resolución de los relojes:"
-print *,"- system_clock:",1e6/cr,"usg->",cr/1e6," MHz"
-print *," "
-call system_clock(count = count1) ! start timing
-t2 = etime(tarray2)
-t1 = dtime(tarray1)
-subinterval = 1.0 / nsubintervals;
-area = 0.0;
-DO i = 1,nsubintervals
-x = (i-0.5)*subinterval;
-area = area + 4.0/(1.0 + x*x);
-ENDDO
-pi = subinterval*area;
-! call sleep(10)
-t1 = dtime(tarray1)
-t2 = etime(tarray2)
-call system_clock(count=count2) ! stop timing
-print *,"***************************************"
-print *," PIcalculado =", pi
-print *," PIreal = 3.1415926535897932385"
-print *,"***************************************"
-print *, " "
-5
-! print *,"- Threads utilizados (num_threads)", nthreads
-! print *, " "
-print *,"*** tiempos ***"
-print *,"system_clock =", (count2-count1)/1e6," sg"
-print *,"dtime =", t1," sg"
-print *,"etime =", t2," sg"
-print *,"-----------------------------------------------"
-END
 
 ## 4.2. Paralelización manual mediante directivas OpenMP
 
-En este último experimento debes especificar de forma manual el paralelismo existente en el bucle principal del
-programa. Para ello se utilizarán directivas OpenMP.
-PROGRAM PI_OMP
-IMPLICIT NONE
-real(8), PARAMETER:: nsubintervals=100000000
-real(8) x, pi, area, subinterval
-integer i, count1, count2, cr
-!! real(8) wtime1, wtime2
-real(8) wtr, tth1, tth2
-real(8) omp_get_wtick, omp_get_wtime ! funciones
+En este último experimento debes especificar de forma manual el paralelismo existente en el bucle principal del programa. Para ello se utilizarán directivas OpenMP.
+
+omp_get_wtick, omp_get_wtime ! funciones
 integer omp_get_max_threads, omp_get_num_procs ! funciones
 integer omp_get_num_threads, omp_get_thread_num ! funciones
-integer omp_set_dynamic, omp_get_dynamic ! funciones
-integer nprocsOMP, nthreadsOMP ! variables
-integer maxnthreadsOMP, threadID ! variables
-real etime, dtime ! funciones
-real t1, t2, tarray1(2), tarray2(2) ! variables
-maxnthreadsOMP = omp_get_max_threads()
-nprocsOMP = omp_get_num_procs()
-call system_clock(count_rate = cr)
-wtr = omp_get_wtick() ! resolucion omp_get_wtime() en segundos
-!! CALL OMP_SET_DYNAMIC(.TRUE.)
-print *," "
-print *,"Nº de procesadores"
-print *,"- omp_get_num_procs: ",nprocsOMP
-print *,"Nº de threads"
-print *,"- omp_get_max_threads: ",maxnthreadsOMP
-print *,"Resolución de los relojes:"
-print *,"- system_clock:", 1e6/cr," usg ->", cr/1e6," MHz"
-print *,"- omp_get_wtick:",1e6*wtr,"usg->",1.0/(1e6*wtr)," MHz"
-print *," "
-print *, "Calculando pi (nº intervalos: ", nsubintervals,")"
-print *, " "
-call system_clock(count=count1) ! start timing
-t2 = etime(tarray2)
-t1 = dtime(tarray1)
-! omp_get_wtime() returns a double-precision fp value
-! equal to the elapsed wall clock time in seconds
-6
-! since some time in the past
-! wtime1 = omp_get_wtime()
-subinterval = 1.0 / nsubintervals;
-area = 0.0;
-nthreadsOMP = omp_get_num_threads()
-threadID = omp_get_thread_num()
-tth1 = omp_get_wtime()
-DO i = 1,nsubintervals
-! threadID = omp_get_thread_num()
-! print *, "Thread ",threadID, " : iteración", i
-x = (i-0.5)*subinterval;
-area = area + 4.0/(1.0 + x*x);
-ENDDO
-tth2 = omp_get_wtime()
-print *,"omp_get_wtime thread",threadID,":",tth2-tth1," sg"
-! call sleep(10)
-! wtime2 = omp_get_wtime()
-t1 = dtime(tarray1)
-t2 = etime(tarray2)
-call system_clock(count=count2) ! stop timing
-pi = subinterval*area;
-print *,"***************************************"
-print *," PIcalculado =", pi
-print *," PIreal = 3.1415926535897932385"
-print *,"***************************************"
-print *, " "
-print *,"- threads utilizados:", nthreadsOMP
-print *, " "
-print *,"*** tiempos ***"
-! print *,"omp_get_wtime = ", wtime2-wtime1, " sg"
-print *,"system_clock =", (count2-count1)/1e6," sg"
-print *,"dtime =", t1," sg"
-print *,"etime =", t2," sg"
-print *,"-----------------------------------------------"
-END
-Inserta las directivas OpenMP correspondientes en el fuente pi_omp.f90 (en torno al bucle principal).
-Compila el código, y haz un breve análisis de la salida del compilador y de sus anotaciones en el código fuente.
+integer omp_set_dynamic, omp_get_dynamic
+omp_get_max_threads
+omp_get_num_procs
+
+
+Inserta las directivas OpenMP correspondientes en el fuente original del apartado anterior (en torno al bucle principal). Utiliza las siguiente funciones y procedimientos de OpenMP para mostrar la información correspondiente:
+
+`omp_get_wtick, omp_get_wtime, omp_get_max_threads, omp_get_num_procs, omp_get_num_threads, omp_get_thread_num, omp_set_dynamic, omp_get_dynamic, omp_get_max_threads, omp_get_num_procs`
+
+Compila el código.
+
+???, y haz un breve análisis de la salida del compilador y de sus anotaciones en el código fuente.
+
 Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. A partir de los tiempos de ejecución, calcula el rendimiento
 en MFLOPS alcanzado en cada ejecución y las aceleraciones (speedups) respecto a la ejecución de este código con 1
 procesador.
-7
 
 # 5. Planificación de iteraciones
 
-La planificación de iteraciones puede controlarse mediante la orden SCHEDULE que se utiliza junto con la directiva
-OMP_DO. Ejecuta el programa anterior con las siguientes estrategias de asignación de iteraciones a threads (sólo para
+La planificación de iteraciones puede controlarse mediante la orden `schedule` que se utiliza junto con la directiva
+`omp for`. Ejecuta el programa anterior con las siguientes estrategias de asignación de iteraciones a threads (sólo para
 4 threads):
 1. static.
 2. static, con valores de chunk 1, 100 y 10000.
 3. dynamic, con valores de chunk 1, 100 y 10000.
 4. guided, con valores de chunk 1, 100 y 10000.
+
 Compara los tiempos de ejecución obtenidos con las distintas estrategias de planificación y saca conclusiones de
 dicha comparación.
-(Optativo) Cálculo de aceleraciones en otros sistemas
+
+***(Optativo)*** Cálculo de aceleraciones en otros sistemas
 Si tienes un procesador con varios núcleos (Dual-Core, Quad-Core, Hexa-Core . . . de Intel o AMD), puedes repetir
 la práctica con dicho sistema. Para ello necesitarás un compilador que soporte las directivas OpenMP (gcc, icc).
+
 Bibliografía
-* Sun Studio 12 Collection: compiladores C, C++, Fortran y herramientas de desarrollo, depuración y optimización.
-Su documentación puede consultarse en el siguiente enlace:
-http://docs.oracle.com/cd/E19205-01/index.html
+https://gcc.gnu.org/onlinedocs/
