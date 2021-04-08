@@ -90,7 +90,6 @@ void main(int argc, char **argv){
   std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
   std::cout << "-----------------------------------------" << std:endl;
 
-
 }
 ```
 
@@ -106,30 +105,67 @@ $ er_src pi_serie
 
 Ejecuta el binario generado. Anota su tiempo de ejecución y calcula los MFLOPS alcanzados.
 
-## 3.2. Experimento 2
+## 3.2. Experimento 2: Desenrollado de bucle
 
-El desenrollado del bucle (grado 4) puede mejorar el rendimiento del código.
-! sólo se muestran los cambios respecto al código anterior
-PROGRAM PI_G4
-real(8) varea(4)
-varea(1) = 0.0
-varea(2) = 0.0
-varea(3) = 0.0
-varea(4) = 0.0
-DO i = 1,nsubintervals,4
-x = (i-0.5)*subinterval
-varea(1) = varea(1) + 4.0/(1.0 + x*x);
-1Para análisis más detallados puedes redirigir la salida estándar a un fichero.
-3
-x = (i+0.5)*subinterval
-varea(2) = varea(2) + 4.0/(1.0 + x*x);
-x = (i+1.5)*subinterval
-varea(3) = varea(3) + 4.0/(1.0 + x*x);
-x = (i+2.5)*subinterval
-varea(4) = varea(4) + 4.0/(1.0 + x*x);
-ENDDO
-Compila el programa pi_g4.f90 con las mismas opciones que el programa anterior y observa las anotaciones del
-código fuente generadas.
+```cpp
+#include <iostream>
+#include <ctime>
+#include <chrono>
+
+void main(int argc, char **argv){
+  double nsubintervals;
+  double x, pi, varea[4], subinterval;
+  int i;
+  int count1, count2, cr;
+
+  std::cout << "Nº de procesadores: 1" << std::endl;
+  std::cout << "Nª de threads: 1" << std::endl;
+  std::cout << "Resolución de los relojes:" << std::endl;
+  std::cout << " - system_clock(std::clock): " << 1e6/CLOCKS_PER_SEC << " us -- " << CLOCKS_PER_SEC/1e6 << " MHz" << std::endl;
+
+  std::clock_t t_start1 = std::clock();
+  auto t_start2 = std::chrono::high_resolution_clock::now();
+
+  subinterval = 1.0 / nsubintervals;
+  varea[0] = 0.0;
+  varea[1] = 0.0;
+  varea[2] = 0.0;
+  varea[3] = 0.0;
+
+  for (int i = 0; i < nsubintervals; i+=4){
+    double x = (i-0.5)*subinterval;  
+    varea[0] = varea[0] + 4.0/(1.0 + x*x);   
+    double x = (i+0.5)*subinterval;  
+    varea[1] = varea[1] + 4.0/(1.0 + x*x);   
+    double x = (i+1.5)*subinterval;  
+    varea[2] = varea[2] + 4.0/(1.0 + x*x);   
+    double x = (i+2.5)*subinterval;  
+    varea[3] = varea[3] + 4.0/(1.0 + x*x);   
+  }
+
+  pi = subinterval * (varea[0] + varea[1] + varea[2] + varea[3]);
+
+  auto t_end2 = std::chrono::high_resolution_clock::now();
+  std::clock_t t_end1 = std::clock();
+  std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
+
+  std::cout << "***************************************" << std:endl;
+  std::cout << " PIcalculado =" << pi << std:endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
+  std::cout << std:endl;
+  std::cout << "*** tiempos ***" << std:endl;
+  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
+  std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
+  std::cout << "-----------------------------------------" << std:endl;
+
+}
+
+```
+
+Compila el programa pi_unroll4.cpp con las mismas opciones que el programa anterior.
+
+????? objdump????  y observa las anotaciones delcódigo fuente generadas.
+
 Ejecuta el binario generado. A partir del tiempo de ejecución, calcula el rendimiento en MFLOPS y la mejora
 (speedup) respecto el código del experimento 1.
 
