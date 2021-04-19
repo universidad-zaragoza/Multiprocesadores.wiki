@@ -60,7 +60,7 @@ Los programas que contiene el estudio (C/C++), junto con varios scripts con órd
 Las órdenes para clonar este repositorio en vuestro $HOME son:
 
 ```shell
-git clone git@github.com:universidad-zaragoza/Multiprocesadores.git
+git clone https://github.com/universidad-zaragoza/Multiprocesadores.git
 ```
 
 En general, para cada programa se realizarán las siguientes acciones:
