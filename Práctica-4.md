@@ -5,7 +5,8 @@ El objetivo de esta práctica es presentar OpenMP, un modelo de programación pa
 
 ***Importante***: Cualquier propuesta de mejora o error detectado en el material de esta sesión de laboratorio hacedmela llegar. Gracias!
 
-## Trabajo a entregar: Como resultado de la practica os pido un informe qn el que recolectéis:
+## Trabajo a entregar
+Como resultado de la práctica os pido un informe en el que recolectéis:
 * Resultados de rendimiento obetenidos comparados con la versión secuencial. Exploración de la propuesta paralela con distinto número de threads, represetación gráfica de los resultados 
 * Opciones de compilación utlizadas
 * Respuesta a las preguntas que pudieran aparecer durante el presente guión
