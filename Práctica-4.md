@@ -874,7 +874,7 @@ int main(void){
 #include <random>
 #include <math.h>
 
-const unsigned int N = 1000000;
+const unsigned int N = 10000;
 double A[N][N], B[N][N], C[N][N], t[N];
 
 int main(void){
@@ -940,7 +940,7 @@ int main(void){
 
   j = 0;
 
-  for (i = 0; i < (N-2); ++i) {
+  for (i = 0; i < (N/2)-1; ++i) {
     j = j + 2;
     B[j] = A[i];
   }
@@ -973,8 +973,6 @@ int main(void){
     A[i] = dis(gen);
     B[i] = dis(gen);
   }
-
-  j = 0;
 
   for (int i = 0; i < N; ++i) {
     A[i] = A[i] + B[i];
