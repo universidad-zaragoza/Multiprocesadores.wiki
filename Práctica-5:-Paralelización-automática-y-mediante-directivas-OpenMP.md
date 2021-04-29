@@ -9,6 +9,8 @@ En esta práctica se analizará una solución al problema del cálculo del núme
 
 Figure 1: Aproximación para el cálculo de **π**
 
+***Importante***: Cualquier propuesta de mejora o error detectado en el material de esta sesión de laboratorio hacedmela llegar. Gracias!
+
 # 1. Introducción
 
 En esta práctica se va a calcular una aproximación del número **π** mediante la siguiente ecuación:
@@ -246,14 +248,14 @@ Ejecuta esta nueva versión del programa. Calcula el rendimiento en MFLOPS y la 
 
 ## 4.1. Paralelización automática por parte del compilador
 
-Compila el código pi.cpp con las opciones necesarias para que el bucle de cálculo se paralelice de forma automática y la salida del compilador muestre los bucles paralelizados. Tendrás que buscar dichas opciones en la documentación de GCC ($> man gcc).
+Compila el código pi.cpp con las opciones necesarias para que el bucle de cálculo se paralelice de forma automática y la salida del compilador muestre los bucles paralelizados. Tendrás que buscar dichas opciones en la documentación de GCC (`$> man gcc`).
 
 ????? Analiza la salida del compilador. Observa más detalles del proceso de compilación mediante el análisis de las anotaciones del compilador en el código fuente.
 
-Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. Recuerda que la variable de entorno OMP_NUM_THREADS controla el número de threads que van a ejecutar un programa compilado para ejecución paralela. 
+Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. Recuerda que la variable de entorno `OMP_NUM_THREADS` controla el número de threads que van a ejecutar un programa compilado para ejecución paralela. 
 
 Al respecto de los tiempos de ejecución observados:
-* ¿Cuál es la diferencia entre los tiempos que devuelven las funciones std::...::now y std::clock ?
+* ¿Cuál es la diferencia entre los tiempos que devuelven las funciones `std::...::now` y `std::...::clock` ?
 * Compara el tiempo de ejecución de 1 thread con el obtenido por la versión secuencial (experimento 1).
 * Calcula el rendimiento en MFLOPS alcanzado en cada ejecución.
 * Calcula las aceleraciones (speedups) respecto a la ejecución de este código con 1 procesador.
@@ -320,6 +322,58 @@ integer omp_set_dynamic, omp_get_dynamic
 omp_get_max_threads
 omp_get_num_procs
 
+```cpp
+void main(int argc, char *argv[]){
+  double nsubintervals = 100000000;
+  double x, p1, area, subinterval;
+  int i, count1, count2, cr;
+  
+  int maxnthreadsOMP = omp_get_max_threads();
+  int nprocsOMP = omp_get_num_procs();
+  
+
+
+  double wtr = omp_get_tick();
+
+  std::cout << "Nº de procesadores" << std::endl;
+  std::cout << " - omp_get_num_procs: " << nprocsOMP << std::endl;
+  std::cout << "Nº de threads" << std::endl;
+  std::cout << " - omp_get_max_threads: " << maxnthreadsOMP << std::endl;
+  std::cout << "Resolucion de relojes:" << std::endl;
+  std::cout << " - system_clock: " << 1e6/cr, << " usg-> " << cr/1e6 << " MHz" << std:endl;
+  std::cout << " - omp_get_wtick: " << 1e6*wtr << " usg-> " << 1.0/(1e6*wtr) << " MHz" << std::endl;
+
+  std::cout << "Calculando pi (nº intervalos " << nsubintervals << ")" << std::endl;
+
+  std::clock_t t_start1 = std::clock();
+  auto t_start2 = std::chrono::high_resolution_clock::now();
+  double wtime1 = omp_get_wtime();
+
+  for (int i = 0; i < nsubintervals; i++){
+    // threadID = omp_get_thread_num();
+    // std::cout << "Thread " << threadID << " : iteración " << i << std::endl;
+    x = (i-0.5)*subinterval;  // S1
+    area = area + 4.0/(1.0 + x*x);   // S2
+  }
+
+  double wtime2 = omp_get_wtime();
+
+  auto t_end2 = std::chrono::high_resolution_clock::now();
+  std::clock_t t_end1 = std::clock();
+  std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
+
+  std::cout << "***************************************" << std:endl;
+  std::cout << " PIcalculado =" << pi << std:endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
+  std::cout << std:endl;
+  std::cout << "*** tiempos ***" << std:endl;
+  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
+  std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
+  std::cout << "OMP time = " << wtime2 - wtime1 << " sg" << std::endl;
+  std::cout << "-----------------------------------------" << std::endl;
+ 
+}
+```
 
 Inserta las directivas OpenMP correspondientes en el fuente original del apartado anterior (en torno al bucle principal). Utiliza las siguiente funciones y procedimientos de OpenMP para mostrar la información correspondiente:
 
