@@ -17,11 +17,10 @@ Figura 1: Aproximación para el cálculo de **π**
 
 En esta práctica se va a calcular una aproximación del número **π** mediante la siguiente ecuación:
 
-**π** = R 1041+x2 dx
+![formulapi](https://user-images.githubusercontent.com/26439519/116585199-6d1f2900-a918-11eb-9f7e-424b9bd9ed0e.jpg)
 
-𝜋= \int{1|0}4/(1+x\power{2}) dx
 
-Para resolver la integral se divide el dominio [0, 1] en intervalos, se calcula el valor de la función 4/(1 + x2) en el punto medio de cada intervalo y después se multiplican dichos valores por la anchura de cada rectángulo. Finalmente se suman las áreas de todos los rectángulos para obtener un valor aproximado de . Por ejemplo, el área de los 8 rectángulos mostrados en la figura 1 aproximan esta integral.
+Para resolver la integral se divide el dominio [0, 1] en intervalos, se calcula el valor de la función 4/(1 + x^2) en el punto medio de cada intervalo y después se multiplican dichos valores por la anchura de cada rectángulo. Finalmente se suman las áreas de todos los rectángulos para obtener un valor aproximado de **π**. Por ejemplo, el área de los 10 rectángulos mostrados en la figura 1 aproximan esta integral.
 
 Se proporciona el código C++ que implementa este cálculo de **π**. En concreto, se presentan distintas versiones orientadas a la ejecución serie (con y sin desenrollado), paralela (paralelización automática por parte del compilador) y plantilla para la paralelización manual mediante directivas OpenMP. Su ubicación es:
 
