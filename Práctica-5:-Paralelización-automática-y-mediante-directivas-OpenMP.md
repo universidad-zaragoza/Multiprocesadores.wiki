@@ -7,7 +7,9 @@ En esta práctica se analizará una solución al problema del cálculo del núme
 4. Ejecución paralela
 5. Bibliografía
 
-Figure 1: Aproximación para el cálculo de **π**
+![pi (1)](https://user-images.githubusercontent.com/26439519/116582776-fb45e000-a915-11eb-96a7-c21347d800f3.jpg)
+
+Figura 1: Aproximación para el cálculo de **π**
 
 ***Importante***: Cualquier propuesta de mejora o error detectado en el material de esta sesión de laboratorio hacedmela llegar. Gracias!
 
