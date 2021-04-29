@@ -22,9 +22,12 @@ En esta práctica se va a calcular una aproximación del número **π** mediante
 
 Para resolver la integral se divide el dominio [0, 1] en intervalos, se calcula el valor de la función 4/(1 + x^2) en el punto medio de cada intervalo y después se multiplican dichos valores por la anchura de cada rectángulo. Finalmente se suman las áreas de todos los rectángulos para obtener un valor aproximado de **π**. Por ejemplo, el área de los 10 rectángulos mostrados en la figura 1 aproximan esta integral.
 
-Se proporciona el código C++ que implementa este cálculo de **π**. En concreto, se presentan distintas versiones orientadas a la ejecución serie (con y sin desenrollado), paralela (paralelización automática por parte del compilador) y plantilla para la paralelización manual mediante directivas OpenMP. Su ubicación es:
+Se proporciona el código C++ que implementa este cálculo de **π**. En concreto, se presentan distintas versiones orientadas a la ejecución serie (con y sin desenrollado), paralela (paralelización automática por parte del compilador) y plantilla para la paralelización manual mediante directivas OpenMP. Su ubicación es la misma que para la práctica 4 de la asignatura. La órden para clonar este repositorio en vuestro `$HOME` es:
 
-***REPOSITORIO GITHUB***
+```shell
+git clone https://github.com/universidad-zaragoza/Multiprocesadores.git
+```
+En esta práctica 5, el material lo encontraréis en el directorio p5.
 
 # 2. Análisis de las dependencias del código
 
@@ -33,21 +36,21 @@ El siguiente algoritmo realiza la aproximación de **π** con nsubinterval rect�
 ```cpp
 void main(int argc, char *argv){
   int nsubintervals; // numero de subintervalos en que se divide el intervalo [0,1]
-  double subinterval;
+  double subinterval, x;
   double area = 0.0;
 
   nsubinterval = atoi(argv[1]);
   subinterval =  1.0 / nsubintervals;
 
   for (int i = 0; i < nsubintervals; i++){
-    double x = (i-0.5)*subinterval;  // S1
+    x = (i-0.5)*subinterval;  // S1
     area = area + 4.0/(1.0 + x*x);   // S2
   }
   std::cout << "Valor de pi aproximado: " << area << std::endl;
 }
 ```
 
-Analiza las dependencias de este código.
+Analiza las dependencias de este código con especial enfasis en las sentencias S1 y S2.
 
 # 3. Ejecución secuencial
 
@@ -57,15 +60,19 @@ Analiza las dependencias de este código.
 #include <iostream>
 #include <ctime>
 #include <chrono>
+#include <limits>
+#include <iomanip>
 
-void main(int argc, char **argv){
-  double nsubintervals;
+int main(int argc, char **argv){
+  double nsubintervals = 100000000;
   double x, pi, area, subinterval;
-  int i;
+  long int i;
   int count1, count2, cr;
 
-  nsubintervals = atof(argv[1]);
-
+  if (argc == 2){
+    nsubintervals = atof(argv[1]);
+  }
+  
   std::cout << "Nº de procesadores: 1" << std::endl;
   std::cout << "Nª de threads: 1" << std::endl;
   std::cout << "Resolución de los relojes:" << std::endl;
@@ -77,7 +84,7 @@ void main(int argc, char **argv){
   subinterval = 1.0 / nsubintervals;
   area = 0.0;
 
-  for (int i = 0; i < nsubintervals; i++){
+  for (i = 0; i < nsubintervals; i++){
     double x = (i-0.5)*subinterval;  // S1
     area = area + 4.0/(1.0 + x*x);   // S2
   }
@@ -88,29 +95,36 @@ void main(int argc, char **argv){
   std::clock_t t_end1 = std::clock();
   std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
 
-  std::cout << "***************************************" << std:endl;
-  std::cout << " PIcalculado =" << pi << std:endl;
-  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
-  std::cout << std:endl;
-  std::cout << "*** tiempos ***" << std:endl;
-  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
-  std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
-  std::cout << "-----------------------------------------" << std:endl;
+  std::cout << "***************************************" << std::endl;
+  std::cout << " PIcalculado =" << std::setprecision(18) << pi << std::endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std::endl;
+  std::cout << std::endl;
+  std::cout << "*** tiempos ***" << std::endl;
+  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << " sg" << std::endl;
+  std::cout << "Wall Clock = " << elapsed_seconds2.count() << " sg" << std::endl;
+  std::cout << "-----------------------------------------" << std::endl;
 
 }
+
 ```
 
-Compila el código pi_serie.cpp en pilgor:
+Compila el código `pi_serie.cpp` en pilgor:
 
-`$ g++ -g -O3 pi_serie.cpp -o pi_serie`
+```shell
+$ g++ -g -O0 pi_serie.cpp -o pi_serie
+```
 
-Las opciones de compilación se describen en la documentación del compilador `$ man g++`.
+Las opciones de compilación se describen en la documentación del compilador `$> man g++`.
 
 A falta de informe de compilación, observa las anotaciones del código fuente generadas por el compilador:
-$ er_src pi_serie
-//objdump?
+```shell
+$> objdump -drwCS pi_serie
+```
+Las opciones del comando objdump pueden ser consultadas en las páginas de ayuda '$> man objdump`.
 
-Ejecuta el binario generado. Anota su tiempo de ejecución y calcula los MFLOPS alcanzados.
+Localiza el bucle principal de la aplicación y estudia el código ensamblador generado. Compáralo con el generado cuando se utiliza la opción de compilación `-O3`.
+
+Ejecuta los binarios generados para -O0 y -O3. Anota su tiempo de ejecución y calcula los MFLOPS alcanzados.
 
 ## 3.2. Experimento 2: Desenrollado de bucle
 
