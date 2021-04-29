@@ -202,15 +202,19 @@ El algoritmo puede ejecutarse efectuando menos operaciones de coma flotante. Par
 #include <iostream>
 #include <ctime>
 #include <chrono>
+#include <limits>
+#include <iomanip>
 
-void main(int argc, char **argv){
-  double nsubintervals;
+int main(int argc, char **argv){
+  double nsubintervals = 100000000;
   double x, pi, varea[4], subinterval;
-  int i;
+  long int i;
   int count1, count2, cr;
 
-  nsubintervals = atof(argv[1]);
-
+  if (argc == 2){
+    nsubintervals = atof(argv[1]);
+  }
+  
   std::cout << "Nº de procesadores: 1" << std::endl;
   std::cout << "Nª de threads: 1" << std::endl;
   std::cout << "Resolución de los relojes:" << std::endl;
@@ -225,16 +229,17 @@ void main(int argc, char **argv){
   varea[2] = 0.0;
   varea[3] = 0.0;
 
-  x = 0.5*subinterval
-  for (int i = 0; i < nsubintervals; i+=4){
+  x = 0.5 * subinterval;
+  
+  for (i = 0; i < nsubintervals; i+=4){
     varea[0] = varea[0] + 4.0/(1.0 + x*x);   
-    x = x + subinterval;
+    x = x + subinterval;  
     varea[1] = varea[1] + 4.0/(1.0 + x*x);   
-    x = x + subinterval;
+    x = x + subinterval;  
     varea[2] = varea[2] + 4.0/(1.0 + x*x);   
-    x = x + subinterval;
+    x = x + subinterval;  
     varea[3] = varea[3] + 4.0/(1.0 + x*x);   
-    x = x + subinterval;
+    x = x + subinterval;  
   }
 
   pi = subinterval * (varea[0] + varea[1] + varea[2] + varea[3]);
@@ -243,29 +248,22 @@ void main(int argc, char **argv){
   std::clock_t t_end1 = std::clock();
   std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
 
-  std::cout << "***************************************" << std:endl;
-  std::cout << " PIcalculado =" << pi << std:endl;
-  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
-  std::cout << std:endl;
-  std::cout << "*** tiempos ***" << std:endl;
-  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
-  std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
-  std::cout << "-----------------------------------------" << std:endl;
+  std::cout << "***************************************" << std::endl;
+  std::cout << " PIcalculado =" << std::setprecision(18) << pi << std::endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std::endl;
+  std::cout << std::endl;
+  std::cout << "*** tiempos ***" << std::endl;
+  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << " sg" << std::endl;
+  std::cout << "Wall Clock = " << elapsed_seconds2.count() << " sg" << std::endl;
+  std::cout << "-----------------------------------------" << std::endl;
 
 }
 
 ```
-Compila el programa pi_unroll4.cpp con las mismas opciones que el programa anterior. Inspecciona con objdump el código generado y comprueba que el mismo coincide con el fuente utilizado. 
+Compila el programa pi_unroll4_reduccion.cpp con las mismas opciones que el programa anterior. Inspecciona con objdump el código generado y comprueba que el mismo coincide con el fuente utilizado. 
 
 Ejecuta el binario generado. A partir del tiempo de ejecución, calcula el rendimiento en MFLOPS y la mejora
 (speedup) respecto el código del experimento 1, hazlo tanto para O0 como para O3. Justifica los resultados obtenidos. 
-
-Compila este programa que se encuentra en el fichero pi_unroll4_reduccion.cpp. 
-
-????? objdump ???? y analiza las anotaciones del compilador.
-
-
-Ejecuta esta nueva versión del programa. Calcula el rendimiento en MFLOPS y la mejora (speedup) respecto el código del experimento 1.
 
 # 4. Ejecución paralela
 
