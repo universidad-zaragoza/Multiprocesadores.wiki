@@ -338,34 +338,37 @@ int main(int argc, char **argv){
 
 ## 4.2. Paralelización manual mediante directivas OpenMP
 
-En este último experimento debes especificar de forma manual el paralelismo existente en el bucle principal del programa. Para ello se utilizarán directivas OpenMP.
+En este último experimento debes especificar de forma manual el paralelismo existente en el bucle principal del programa. Para ello se utilizarán directivas OpenMP en el fichero fuente `pi_openmp.cpp`.
 
-omp_get_wtick, omp_get_wtime ! funciones
-integer omp_get_max_threads, omp_get_num_procs ! funciones
-integer omp_get_num_threads, omp_get_thread_num ! funciones
-integer omp_set_dynamic, omp_get_dynamic
-omp_get_max_threads
-omp_get_num_procs
 
 ```cpp
-void main(int argc, char *argv[]){
+#include <iostream>
+#include <ctime>
+#include <chrono>
+#include <limits>
+#include <iomanip>
+#include <omp.h>
+
+int main(int argc, char *argv[]){
   double nsubintervals = 100000000;
-  double x, p1, area, subinterval;
+  double x, pi, area, subinterval;
   int i, count1, count2, cr;
   
   int maxnthreadsOMP = omp_get_max_threads();
   int nprocsOMP = omp_get_num_procs();
   
+  if (argc == 2){
+    nsubintervals = atof(argv[1]);
+  }
 
-
-  double wtr = omp_get_tick();
+  double wtr = omp_get_wtick();
 
   std::cout << "Nº de procesadores" << std::endl;
   std::cout << " - omp_get_num_procs: " << nprocsOMP << std::endl;
   std::cout << "Nº de threads" << std::endl;
   std::cout << " - omp_get_max_threads: " << maxnthreadsOMP << std::endl;
   std::cout << "Resolucion de relojes:" << std::endl;
-  std::cout << " - system_clock: " << 1e6/cr, << " usg-> " << cr/1e6 << " MHz" << std:endl;
+  std::cout << " - system_clock: " << 1e6/cr << " usg-> " << cr/1e6 << " MHz" << std::endl;
   std::cout << " - omp_get_wtick: " << 1e6*wtr << " usg-> " << 1.0/(1e6*wtr) << " MHz" << std::endl;
 
   std::cout << "Calculando pi (nº intervalos " << nsubintervals << ")" << std::endl;
@@ -387,11 +390,11 @@ void main(int argc, char *argv[]){
   std::clock_t t_end1 = std::clock();
   std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
 
-  std::cout << "***************************************" << std:endl;
-  std::cout << " PIcalculado =" << pi << std:endl;
-  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
-  std::cout << std:endl;
-  std::cout << "*** tiempos ***" << std:endl;
+  std::cout << "***************************************" << std::endl;
+  std::cout << " PIcalculado =" << pi << std::endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std::endl;
+  std::cout << std::endl;
+  std::cout << "*** tiempos ***" << std::endl;
   std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
   std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
   std::cout << "OMP time = " << wtime2 - wtime1 << " sg" << std::endl;
@@ -400,13 +403,9 @@ void main(int argc, char *argv[]){
 }
 ```
 
-Inserta las directivas OpenMP correspondientes en el fuente original del apartado anterior (en torno al bucle principal). Utiliza las siguiente funciones y procedimientos de OpenMP para mostrar la información correspondiente:
+Inserta las directivas OpenMP correspondientes en el fuente original del apartado anterior (en torno al bucle principal). 
 
-`omp_get_wtick, omp_get_wtime, omp_get_max_threads, omp_get_num_procs, omp_get_num_threads, omp_get_thread_num, omp_set_dynamic, omp_get_dynamic, omp_get_max_threads, omp_get_num_procs`
-
-Compila el código.
-
-???, y haz un breve análisis de la salida del compilador y de sus anotaciones en el código fuente.
+Compila el código y analiza el código resultante para el bucle principal con `objdump`, así mismo, estudia y analizar brevemente los resultados de los infomes de compilación. 
 
 Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. A partir de los tiempos de ejecución, calcula el rendimiento
 en MFLOPS alcanzado en cada ejecución y las aceleraciones (speedups) respecto a la ejecución de este código con 1
