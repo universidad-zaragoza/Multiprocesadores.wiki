@@ -269,37 +269,40 @@ Ejecuta el binario generado. A partir del tiempo de ejecución, calcula el rendi
 
 ## 4.1. Paralelización automática por parte del compilador
 
-Compila el código pi.cpp con las opciones necesarias para que el bucle de cálculo se paralelice de forma automática y la salida del compilador muestre los bucles paralelizados. Tendrás que buscar dichas opciones en la documentación de GCC (`$> man gcc`).
+Compila el código `pi.cpp` con las opciones necesarias para que el bucle de cálculo se paralelice de forma automática y la salida del compilador muestre los bucles paralelizados. Tendrás que buscar dichas opciones en la documentación de GCC (`$> man gcc`). 
 
-????? Analiza la salida del compilador. Observa más detalles del proceso de compilación mediante el análisis de las anotaciones del compilador en el código fuente.
+Analiza la salida del compilador y comprueba la salida de los informes de compilación que se pueden generar: `-fdump-tree-???`y `-fopt-info-???`. Una vez paralelizado puedes analizar la salida de `objdump` para comprobar los cambios introducidos por el paralelizador autmatico. 
 
-Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. Recuerda que la variable de entorno `OMP_NUM_THREADS` controla el número de threads que van a ejecutar un programa compilado para ejecución paralela. 
+Recuerda que, tal y como vimos en la práctica 4, el módulo encargado de analizar las dependencias de datos y en el se fundamenta la generación automática de código en *gcc* es Graphite. La capacidad de análisis de Gcc es bastante limitada y deberás tranformar el código fuente para superar esas limitaciones. Deberás seguir un proceso iterativo en el que el reporte de compilación indique dónde se encuentra la limitación y proceder a una transformación de código que permita paralelizar algo del trabajo. 
+
+Ejecuta el programa utilizando 1, 2, 4, 8, 16 y 32 threads. R
 
 Al respecto de los tiempos de ejecución observados:
 * ¿Cuál es la diferencia entre los tiempos que devuelven las funciones `std::...::now` y `std::...::clock` ?
 * Compara el tiempo de ejecución de 1 thread con el obtenido por la versión secuencial (experimento 1).
 * Calcula el rendimiento en MFLOPS alcanzado en cada ejecución.
 * Calcula las aceleraciones (speedups) respecto a la ejecución de este código con 1 procesador.
-* Trata de relacionar los speedups con las características de hendrix.
+* Trata de relacionar los speedups con las características de `pilgor`.
 
 ```cpp
 #include <iostream>
 #include <ctime>
 #include <chrono>
-#include <thread>
+#include <limits>
+#include <iomanip>
 
-void main(int argc, char **argv){
-  double nsubintervals;
+int main(int argc, char **argv){
+  double nsubintervals = 100000000;
   double x, pi, area, subinterval;
-  int i, count1, count2, cr;
-  int num_procs, num_threads;
-  int nprocs, nthreads;
+  long int i;
+  int count1, count2, cr;
 
-  nsubintervals = atof(argv[1]);
-  nprocs = std::thread::hardware_concurrency();
-
-  std::cout << "Nº de procesadores: " << nprocs << std::endl;
-  std::cout << "Nª de threads: " << nprocs << std::endl;
+  if (argc == 2){
+    nsubintervals = atof(argv[1]);
+  }
+  
+  std::cout << "Nº de procesadores: 1" << std::endl;
+  std::cout << "Nª de threads: 1" << std::endl;
   std::cout << "Resolución de los relojes:" << std::endl;
   std::cout << " - system_clock(std::clock): " << 1e6/CLOCKS_PER_SEC << " us -- " << CLOCKS_PER_SEC/1e6 << " MHz" << std::endl;
 
@@ -308,10 +311,10 @@ void main(int argc, char **argv){
 
   subinterval = 1.0 / nsubintervals;
   area = 0.0;
-
-  for (int i = 0; i < nsubintervals; i++){
-    double x = (i-0.5)*subinterval;  // S1
-    area = area + 4.0/(1.0 + x*x);   // S2
+  
+  for (i = 0; i < nsubintervals; i++){
+    x = (i-0.5)*subinterval;  
+    area = area + (4.0/(1.0 + x*x));
   }
 
   pi = subinterval*area;
@@ -320,16 +323,17 @@ void main(int argc, char **argv){
   std::clock_t t_end1 = std::clock();
   std::chrono::duration<double> elapsed_seconds2 = t_end2-t_start2;
 
-  std::cout << "***************************************" << std:endl;
-  std::cout << " PIcalculado =" << pi << std:endl;
-  std::cout << " PIreal = 3.1415926535897932385" << std:endl;
-  std::cout << std:endl;
-  std::cout << "*** tiempos ***" << std:endl;
-  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << std::endl;
-  std::cout << "Wall Clock = " << elapsed_seconds2.count() << std::endl;
-  std::cout << "-----------------------------------------" << std:endl;
+  std::cout << "***************************************" << std::endl;
+  std::cout << " PIcalculado =" << std::setprecision(18) << pi << std::endl;
+  std::cout << " PIreal = 3.1415926535897932385" << std::endl;
+  std::cout << std::endl;
+  std::cout << "*** tiempos ***" << std::endl;
+  std::cout << "CPU clock = " << (((float)(t_end1-t_start1))/CLOCKS_PER_SEC) << " sg" << std::endl;
+  std::cout << "Wall Clock = " << elapsed_seconds2.count() << " sg" << std::endl;
+  std::cout << "-----------------------------------------" << std::endl;
 
 }
+
 ```
 
 ## 4.2. Paralelización manual mediante directivas OpenMP
