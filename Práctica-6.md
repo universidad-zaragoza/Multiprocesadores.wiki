@@ -1,1 +1,0 @@
-Esta es la Práctica 6
