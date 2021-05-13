@@ -13,7 +13,9 @@ permitan caracterizar su ejecución.
 * SO Linux
 Los equipos del laboratorio L0.04 cumplen los requisitos indicados. Puede trabajarse en dichos equipos de forma presencial y también de forma remota si hay alguno arrancado con Linux. Los ficheros que utilizaremos en esta sesión de prácticas se pueden encontrar en la carpeta ´p6´del repositorio: 
 
-
+```shell
+git clone https://github.com/universidad-zaragoza/Multiprocesadores.git
+```
 
 2. Inicializa la variable de entorno CPU. Se utiliza para organizar los experimentos realizados en distintas máquinas
 en distintos directorios.
