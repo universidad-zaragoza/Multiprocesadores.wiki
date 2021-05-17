@@ -124,7 +124,7 @@ $ grep refs callg.outfile.triad.*
 9. Optativo. Compara las tasas de fallos de la cache de datos de primer nivel (D1) de las versiones avx y noavx.
 Ayuda: ejecuta la siguiente orden en el directorio valgrind:
 ```
-$ grep "D1 miss rate" cacheg.outfile.triad.*
+$ grep "D1  miss rate" cacheg.outfile.triad.*
 ```
 ¿A qué se debe dicha diferencia?
 
