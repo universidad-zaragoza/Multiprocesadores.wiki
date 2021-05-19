@@ -31,4 +31,15 @@ Escribe en C++ utilizando `std::thread` el código para realizar la suma de un v
 ## 3.2 Suma mediante reducción con cuatro hilos y operaciones atómicas
 Para resolver los problemas de atomicidad del problema anterior, se pueden emplear operaciones atómicas de ARMv8 como `ldxr/stlxr`.
 
+Para resolver el problema de la suma incorrecta, vamos a implementar en ensamblador ARMv8 la primitiva `fetch_and_add` como una función. Esta fucnión leerá el valor de una posición de memoria y lo incrementará de manera atómica. 
+
+Escribe el código en ensamblador ARMv8 que podría implementar `fetch_and_add`, sobre la siguiente base:
+
+```asm
+ _loop:
+       ldaxr oldvalue, [@shared_counter]
+       add newvalue, oldvalue, mycount
+       stlxr rres, newvalue, [@shared_counter]
+       cbnz rres, _loop
+```
 
