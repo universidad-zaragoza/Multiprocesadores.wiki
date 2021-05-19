@@ -129,10 +129,15 @@ _mutex_release:
 #5. Bibliografía
 
 <a id="1">[1]</a> C/C++ mapping to processors: <https://www.cl.cam.ac.uk/~pes20/cpp/cpp0xmappings.html>
+
 <a id="2">[2]</a> Linux memory model: <https://github.com/torvalds/linux/tree/master/tools/memorymodel>
+
 <a id="3">[3]</a> <https://www.cs.uaf.edu/2012/fall/cs301/lecture/10_01_link_with_cpp.html>
+
 <a id="4">[4]</a> <https://developer.arm.com/documentation/dui0471/m/mixing-c--c----and-assembly-language>
+
 <a id="5">[5]</a> <https://modexp.wordpress.com/2018/10/30/arm64-assembly/>
+
 <a id="6">[6]</a> Manual de la arquitectura ARMv8 <https://www.element14.com/community/servlet/JiveServlet/previewBody/41836-102-1-229511/ARM.Reference_Manual.pdf>
 
 
