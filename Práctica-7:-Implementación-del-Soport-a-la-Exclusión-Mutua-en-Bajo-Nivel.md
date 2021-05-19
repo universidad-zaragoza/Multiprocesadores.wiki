@@ -65,6 +65,66 @@ _lock:
 _unlock:
       strlxr #0, [@mutex]
 ``` 
+
 ***Cuestión:*** Implementad vuestra versión de mutex en ensamblador y utilizarla en el programa de la sección 3.1. Probad la corrección del programa.
+
 ***Cuestión.*** ¿Qué sucede cuando un thread intenta entrar en la sección crítica, pero ésta está ocupada? Identifica la secuencia de instrucciones que se ejecuta en ese caso.
+
 ***Nota.*** Es posible que necesites instrucciones de barrier adicionales ISB, DMB, DSB.
+
+## 4.2 Spin-lock energéticamente eficiente
+
+Código tomado de los ejemplos de ARM DS-5
+
+```asm
+    
+    .type _mutex_initialize, "function"
+    .cfi_startproc
+_mutex_initialize:
+
+    // mark the mutex as unlocked
+    mov w1, #0
+    str w1, [x0]
+
+    // we are running multi-threaded, so set a non-zero return value (function prototype says use 1)
+    mov w0, #1
+    ret
+    .cfi_endproc
+
+    .type _mutex_acquire, "function"
+    .cfi_startproc
+_mutex_acquire:
+
+    // send ourselves an event, so we don't stick on the wfe at the top of the loop
+    sevl
+ 
+    // wait until the mutex is available
+loop:
+    wfe
+    ldaxr w1, [x0]
+    cbnz w1, loop
+ 
+    // mutex is (at least, it was) available - try to claim it
+    mov w1, #1
+    stxr w2, w1, [x0]
+    cbnz w2, loop
+ 
+    // OK, we have the mutex, our work is done here
+    ret
+    .cfi_endproc
+
+    .type _mutex_release, "function"
+    .cfi_startproc
+_mutex_release:
+    mov w1, #0
+    stlr w1, [x0]
+    ret
+    .cfi_endproc
+```
+
+***Cuestión:*** Identifica dónde entra en modo de ahorro de energía el procesador.
+
+***Cuestión:*** ¿Se entera el Sistema Operativo de que el procesador está en modo bajo consumo?
+
+
+
