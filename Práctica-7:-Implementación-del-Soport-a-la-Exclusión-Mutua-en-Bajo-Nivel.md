@@ -43,3 +43,28 @@ Escribe el código en ensamblador ARMv8 que podría implementar `fetch_and_add`,
        cbnz rres, _loop
 ```
 
+***Cuestión:*** Utilizad el código ensamblador escrito para corregir el ejercicio de la sección 3.1 del guión. Probad la corrección de la implementación. ¿Es correcta la suma entre varios hilos con es nuevo código?
+***Cuestión:*** ¿Cuál sería la diferencia utilizando las instrucciones `ldxr/stxr`?
+***Nota.*** Para mezclar en un mismo proyecto lenguaje de alto nivel y lenguaje ensamblador exiten varias alternativas. Se recomienda que escribáis en un fichero aparte, `mi_fetch_add.s`, la implementación en ensamblador y desde el probrama C++ invoquéis dicha función. Echad un vistazo a los puntos 4 y 5 de la bibliografía.
+***Nota.*** Para repasar qué hace cada instrucción hemos subido a Moodle un manual de referencia de la arquitectura.
+
+#4. Mutex
+
+En este papartado se va a comprobar cómo pueden utilizarse las intrucciones de `load-link/store-conditional`de ARMv8 para implementar un mutex.
+
+## 4.1 Mutex con spin-lock
+
+El mutex tendrá dos operaciones fundamentales, `lock`y `unlock`. En la primera, se adquirirá el lock, el cual será liberado en la segunda. Se asumirá que un valor de 1 en la posición de meoria del mutex significa que está adquirido y 0 liberado.
+```asm
+_lock:
+      ldaxr value, [@mutex]
+      cmp value, #0
+      b.ne _lock
+      strlxr rres, #1, [@mutex]
+      cbnz rrses _lock
+_unlock:
+      strlxr #0, [@mutex]
+``` 
+***Cuestión:*** Implementad vuestra versión de mutex en ensamblador y utilizarla en el programa de la sección 3.1. Probad la corrección del programa.
+***Cuestión.*** ¿Qué sucede cuando un thread intenta entrar en la sección crítica, pero ésta está ocupada? Identifica la secuencia de instrucciones que se ejecuta en ese caso.
+***Nota.*** Es posible que necesites instrucciones de barrier adicionales ISB, DMB, DSB.
