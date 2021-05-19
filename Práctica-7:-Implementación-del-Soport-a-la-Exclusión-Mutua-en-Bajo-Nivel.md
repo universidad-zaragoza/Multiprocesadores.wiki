@@ -126,5 +126,9 @@ _mutex_release:
 
 ***Cuestión:*** ¿Se entera el Sistema Operativo de que el procesador está en modo bajo consumo?
 
+#5. Bibliografía
+
+<a id="1">[1]</a> C/C++ mapping to processors: <https://www.cl.cam.ac.uk/~pes20/cpp/cpp0xmappings.html>
+
 
 
