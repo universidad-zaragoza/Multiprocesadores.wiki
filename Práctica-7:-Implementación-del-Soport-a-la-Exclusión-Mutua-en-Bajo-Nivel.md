@@ -12,7 +12,7 @@ Primero se realizaraán algunos ejemplos sencillos que evidencien la necesidad d
 
 # 3. Atomicidad y Consistencia
 
-# 3.1 Suma mediante reducción con cuatro hilos
+# 3.1 Suma mediante reducción
 
 Una posible estrategia para calcular la suma de todos los componentes de un vector en un multiprocesador es realizar sumas parciales en cada uno de los procesadores y realizar una operación de reducción al terminar para realizar la suma completa. Para evitar problemas de desbalanceo, se pueden ir asignando porciones del vector a los distintos hilos (asumeindo un hilo por procesador) conforme van terminando la porción anterior. El pseudo-código a ejecutar por aparte de cada procesador sería:
 ```
@@ -22,11 +22,11 @@ Mientras trabjo_siponible:
   Sumar_porción en resultado_compartido
 ```
 
-Escribe en C++ utilizando `std::thread` el código para realizar la suma de un vector de 10 millones de elementos sin emplear `std::atomic` ni `std::mutex`.
+Escribe en C++ utilizando `std::thread` el código para realizar la suma de un vector de elementos sin emplear `std::atomic` ni `std::mutex`.
 
 ***Cuestión.*** ¿Será correcto el resultado del código anterior? Explica el motivo.
 
-***Cuestión.*** Dado el código ej1-alumono.cpp Analízalo y arréglalo para que sea correcto utilizando funciones de biblioteca. Prueba su correción.
+***Cuestión.*** Dado el código `ej1-alumono.cpp` Analízalo y arréglalo para que sea correcto utilizando funciones de biblioteca. Prueba su correción. Ten en cuenta las opciones de compilación: `-lpthread` y `-mcmodel=large`.
 
 ## 3.2 Suma mediante reducción con cuatro hilos y operaciones atómicas
 Para resolver los problemas de atomicidad del problema anterior, se pueden emplear operaciones atómicas de ARMv8 como `ldxr/stlxr`.
