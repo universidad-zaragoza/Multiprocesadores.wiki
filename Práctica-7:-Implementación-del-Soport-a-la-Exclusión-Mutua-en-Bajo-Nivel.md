@@ -63,7 +63,7 @@ _lock:
       strlxr rres, #1, [@mutex]
       cbnz rrses _lock
 _unlock:
-      strlxr #0, [@mutex]
+      str #0, [@mutex]
 ``` 
 
 ***Cuestión:*** Implementad vuestra versión de mutex en ensamblador y utilizarla en el programa de la sección 3.1. Probad la corrección del programa.
@@ -72,7 +72,7 @@ _unlock:
 
 ***Nota.*** Es posible que necesites instrucciones de barrier adicionales ISB, DMB, DSB.
 
-## 4.2 Spin-lock energéticamente eficiente
+## 4.2 Spin-lock energéticamente eficiente (Optativo)
 
 Código tomado de los ejemplos de ARM DS-5
 
