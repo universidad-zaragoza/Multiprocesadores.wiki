@@ -7,11 +7,11 @@ El objetivo de esta práctica es presentar OpenMP, un modelo de programación pa
 
 ## Trabajo a entregar
 Como resultado de la práctica os pido un informe en el que recolectéis:
-* Resultados de rendimiento obetenidos comparados con la versión secuencial. 
+* Resultados de rendimiento obtenidos comparados con la versión secuencial. Justificación
 * Opciones de compilación utlizadas
 * Número de threads utilizados
 * Respuesta a las preguntas que pudieran aparecer durante el presente guión
-* Resumen de los resultados y justificación
+* Resumen de los resultados y concluiones/justificación
 * Aquello que consideréis relevante destacar en el presente informe
  
 
