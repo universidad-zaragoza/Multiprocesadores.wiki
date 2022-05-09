@@ -425,8 +425,9 @@ Compara los tiempos de ejecución obtenidos con las distintas estrategias de pla
 dicha comparación.
 
 ***(Optativo)*** Cálculo de aceleraciones en otros sistemas
-Si tienes un procesador con varios núcleos (Dual-Core, Quad-Core, Hexa-Core . . . de Intel o AMD), puedes repetir
+* Si tienes un procesador con varios núcleos (Dual-Core, Quad-Core, Hexa-Core . . . de Intel o AMD), puedes repetir
 la práctica con dicho sistema. Para ello necesitarás un compilador que soporte las directivas OpenMP (gcc, icc).
+* Si os apetece probar otras cargas de trabajo podéis probar con la benchmark suite Rodinia. Esta formada por varios programas de prueba que están implementados en distintos paradigmas de programación paralela, incluido OpenMP. Podéis utilizar alguno de estos progranas(, escalarlo para pilgor) y probar como se comporta. Os dejo algunos enlaces para poder acceder a Rodinia: página oficial de Kevin Skadron (http://lava.cs.virginia.edu/Rodinia/download_links.htm) ó repositorio en github (https://github.com/yuhc/gpu-rodinia).
 
 Bibliografía
 https://gcc.gnu.org/onlinedocs/
