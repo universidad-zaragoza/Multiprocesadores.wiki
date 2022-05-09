@@ -292,7 +292,7 @@ Al respecto de los tiempos de ejecución observados:
 #include <iomanip>
 
 int main(int argc, char **argv){
-  double nsubintervals = 100000000;
+  long int nsubintervals = 100000000;
   double x, pi, area, subinterval;
   long int i;
   int count1, count2, cr;
