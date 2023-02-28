@@ -23,10 +23,9 @@ Para la programación de sistemas heterogéneos existen distintas alternativas. 
 
 Para la presente sesión de prácticas utilizaremos la máquina Berlin (berlin.unizar.es). Esta máquina consta de una CPU multicore de AMD y de una GPU de NVIDIA.
 
-Esta máquina 
-Haremos la práctica en BErlin
-algunas caracteristicas sobre la mñaquina
-y sobre las GPUs que utilizaremos
+* AMD EPYC 7313P 16-Core Processor 32 L2 512 KB, RAM: 515140 MB. Cada core tiene 2 hilos. Más información: ´$promtp> lscpu´
+* 2 x NVIDIA A10 Tensor Core 24 GB GDDR6. Con unidades específicas para inteligencia artificial.
+
 
 # Hola mundo en CUDA
 A continuación se muestra el código del fichero ho
