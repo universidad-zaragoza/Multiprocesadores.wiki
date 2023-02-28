@@ -27,6 +27,7 @@ Para la presente sesión de prácticas utilizaremos la máquina Berlin (berlin.u
 * 2 x NVIDIA A10 Tensor Core 24 GB GDDR6. Con unidades específicas para inteligencia artificial.
 
 # Hola mundo en CUDA
+Antes de comenzar, y para poder utilizar CUDA en nuestra cuenta de las máquinas del DIIS, tenemos que añadir la palabra ```cuda``` al fichero ```.software``` que se encuentra en nuestro directorio HOME. De otro modo, no encontraremos los binarios y bibliotecas de CUDA.
 
 Para comenzar compilaremos nuestro primer programa en CUDA, el típico hola mundo. Para ello utilizaremos el fichero ```hola_mundo.cu```, la extensión ```.cu``` es característica de CUDA. A continuación se muestra el código:
 
