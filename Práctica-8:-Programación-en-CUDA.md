@@ -19,19 +19,11 @@ El modelo de programación heterogénea asigna roles específicos de jefe (*mast
 
 Para la programación de sistemas heterogéneos existen distintas alternativas. Algunas de ellas, como OpenCL o SYCL que se postulan como estándares abiertos que pueden ser adoptados por cualquier fabricante de *hardware*. El problema de estas alternativas es que necesitan interés y soporte por parte de los fabricantes de hardware para que sean modelo de programación *de facto* en lo chips que venden. Esta circunstancia no siempre ocurre o se extiende a lo largo del tiempo. Por otro lado, otros entornos, surgen directamente a propuesta del fabricante del dispositivo. Así pues AMD y sus RADEON utilizan HIP (*Hetergeneous Interface for Portability*, [HIP](https://docs.amd.com/category/api_documentation)) , mientras que, por otro lado, NVIDIA utiliza CUDA (*Compute Unified Device Architecture*, [CUDA](https://developer.nvidia.com/cuda-toolkit))
 
+# Entorno de prácticas
 
+Para la presente sesión de prácticas utilizaremos la máquina Berlin (berlin.unizar.es). Esta máquina consta de una CPU multicore de AMD y de una GPU de NVIDIA.
 
-
-AMD RADEOn HIP Hetergeneous Interface for Protability 
-https://docs.amd.com/bundle/HIP-API-Guide-v5.4.1/page/index.html
-
-
-
-La programación de las GPUs se basa en un modelo de programación heterogéneo, en el que el sistema dispone de diferentes dispositivos de calculo. L 
-se establece desde un modelo de programación hete
-Hablar de la heterogeneidad 
-
-
+Esta máquina 
 Haremos la práctica en BErlin
 algunas caracteristicas sobre la mñaquina
 y sobre las GPUs que utilizaremos
