@@ -51,3 +51,6 @@ int main() {
     return 0;
 }
 ```
+Abrid el fichero fuente y analizad el contenido. Contamos con dos funciones, main hilo principal que se ejecutará en la CPU y ordena acciones a la GPU, y segunda función, cuda_hello, precedida por la palabra clave ```__global__``` y que es lanzada desde el host con la linea ```cuda_hello<<<1,1>>>();```
+Para compilar este fuente, utilizad el siguiente comando: ```$prompt> nvcc hola_mundo.cu -o hola.bin```
+Una vez comp
