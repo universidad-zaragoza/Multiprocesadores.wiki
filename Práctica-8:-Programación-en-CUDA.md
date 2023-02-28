@@ -5,13 +5,27 @@
   * Kernel side
 * Medida de prestaciones
 * Hacer un filtro *blurring* de una imágen
+
+# Requisitos
+Para poder realizar esta practica debemos tener credenciales para el acceso a las máquinas del Departamento de Informática e Ingeniería de Sistemas.
+
 # Introducción
 
 Desde el año 2010, el éxito de las GPU´s (Graphic Processing Units) como un dispositivo de cálculo de propósito específico ha quedado más que demostrado. Su ámbito de aplicación se ha extendido en todos los ámbitos de los sistemas informáticos. En los centros de supercomputación, por ejemplo, donde el *top 10* siempre cuenta con GPUs como parte de capacidad computacional de la instalación ([top500](https://www.top500.org/)). En el ámbito doméstico y de consumo, sobremesa y portátiles, las GPUs han habilitado gráficos fotorealistas en tiempo real para el consumidor medio. Y, finalmente, la utilidad de esta organización masivamente paralela ha demostrado su eficiencia energética ($FLOP/WATT$)lo que le ha convertido en dispositivo calculo estándar en muchas plataformas de sistemas embarcados (tiempo real, edge computing, ...). 
 
-El éxito de las GPU se ha debido a que han resultado excepcionalmente eficaces en la ejecución de trabajos masivamente paralelos, y más concretamente, en la ejecución de programas con grandes cantidades de paralelismo de datos. Así pues, las GPUs se pueden entender como un coprocesador de proposito especifico para explotar este paralelismo de datos y, por lo tanto, no encontramos sistemas que **sólo** dispongan de GPU sino que, además, estos sistemas cuentan con CPU convencionales. Estos sistemas, en los que contamos con diferentes dispositivos de computo se le llama sistemas heterogéneos, y las aplicaciones que ejecutan estos sistemas, si queremos que aprovechen todo el potencial, deben hacer uso de la programación heterogénea. 
+El éxito de las GPU se ha debido a que han resultado excepcionalmente eficaces en la ejecución de trabajos masivamente paralelos, y más concretamente, en la ejecución de programas con grandes cantidades de paralelismo de datos. Así pues, las GPUs se pueden entender como un coprocesador de propósito especifico para explotar este paralelismo de datos y, por lo tanto, no encontramos sistemas que **sólo** dispongan de GPU sino que, además, estos sistemas cuentan con CPU convencionales. Estos sistemas, en los que contamos con diferentes dispositivos de computo se le llama sistemas heterogéneos, y las aplicaciones que ejecutan estos sistemas, si queremos que aprovechen todo el potencial, deben hacer uso de la programación heterogénea. 
 
 El modelo de programación heterogénea asigna roles específicos de jefe (*master*) y trabajador (*slave*) a cada uno de los dispositivos. Así pues, la CPU tiene el rol de jefa ya que en la misma se ejecutará el hilo de ejecución principal, el correspondiente a la función 'main()' de nuestra aplicación. Por otro lado, la GPU, o aceleradora de regiones con paralelismo de datos, se comportará como trabajadora y unicamente entrará en acción cuando el hilo principal lo ordene. De manera general, las aplicaciones que pueden mejorar en sistemas heterogéneos de este tipo deben contar con regiones de código que exhiban paralelismo, así pues, frente a un paradigma convencional en el que toda la aplicación se ejecuta en una CPU, en el paradigma heterogéneo, las regiones con mucho paralelismo son enviados al dispositivo de calculo paralelo específico (GPU). 
+
+Para la programación de sistemas heterogéneos existen distintas alternativas. Algunas de ellas, como OpenCL o SYCL que se postulan como estándares abiertos que pueden ser adoptados por cualquier fabricante de *hardware*. El problema de estas alternativas es que necesitan interés y soporte por parte de los fabricantes de hardware para que sean modelo de programación *de facto* en lo chips que venden. Esta circunstancia no siempre ocurre o se extiende a lo largo del tiempo. Por otro lado, otros entornos, surgen directamente a propuesta del fabricante del dispositivo. Así pues AMD y sus RADEON utilizan HIP (*Hetergeneous Interface for Portability*, [HIP](https://docs.amd.com/category/api_documentation)) , mientras que, por otro lado, NVIDIA utiliza CUDA (*Compute Unified Device Architecture*, [CUDA](https://developer.nvidia.com/cuda-toolkit))
+
+
+
+
+AMD RADEOn HIP Hetergeneous Interface for Protability 
+https://docs.amd.com/bundle/HIP-API-Guide-v5.4.1/page/index.html
+
+
 
 La programación de las GPUs se basa en un modelo de programación heterogéneo, en el que el sistema dispone de diferentes dispositivos de calculo. L 
 se establece desde un modelo de programación hete
