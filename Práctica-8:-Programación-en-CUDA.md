@@ -60,7 +60,7 @@ Para compilar este fuente, utilizad el siguiente comando: ```$prompt> nvcc hola_
 
 # Suma de Vectores
 
-En este apartado transformaremos un código escrito en secuencial para CPU que realiza la suma de vectores. A continuación se muestra el código ```vector_addition.c```:
+En este apartado transformaremos un código escrito en secuencial para CPU que realiza la suma de vectores. A continuación se muestra el código secuencial ```vector_addition.c```:
 
 ```cuda
 #define N 10000000000
@@ -93,3 +93,9 @@ int main(){
     vector_add(out, a, b, N);
 }
 ```
+
+**Tarea**. Una vez analizado, añade el código para medir el tiempo de ejecución de la suma. A continuación implementa un versión paralela utilizando openMP y mide tambien tiempo.
+
+Para realizar la conversión del código anterior a cuda, seguiremos los siguientes pasos:
+1. Copia de ese mismo fichero a uno con el mismo nombre y extensión ```.cu```
+2. 
