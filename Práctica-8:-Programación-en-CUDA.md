@@ -58,9 +58,13 @@ Abrid el fichero fuente y analizad el contenido. Contamos con dos funciones, mai
 
 Para compilar este fuente, utilizad el siguiente comando: ```$prompt> nvcc hola_mundo.cu -o hola.bin```
 
-# Suma de Vectores
+# Escribiendo código CUDA: Suma de Vectores
 
-En este apartado transformaremos un código escrito en secuencial para CPU que realiza la suma de vectores. A continuación se muestra el código secuencial ```vector_addition.c```:
+En este apartado transformaremos un código escrito en secuencial para CPU que realiza la suma de vectores. Realizaremos este proceso en varios pasos, describiendo el modelo de programación heterogénea aplicado a CUDA. 
+
+## Primer paso: Definición e invocación de la función kernel
+
+Comenzaremos presentando el código secuencial ```vector_addition.c```:
 
 ```cuda
 #define N 10000000000
@@ -99,7 +103,8 @@ int main(){
 Para realizar la conversión del código anterior a cuda, seguiremos los siguientes pasos:
 1. Copia de ese mismo fichero a uno con el mismo nombre y extensión ```.cu```
 2. Cambiamos la declaración de la función ```vector_add``` y la invocación desde main.
-    * Añadimos la palabra clave ```__global__``` delante de void
+    * Añadimos la palabra clave ```__global__``` delante de void. De este modo haremos visible al compilador ```nvcc``` qué código del fichero fuente debe ser compilado para la GPU. El código que se ejecuta en la GPU también recibe el nombre de *kernel* de cálculo. En segundo lugar, se explicitan qué datos (parámetros) va a necesitar a través de la declaración de la función. Y finalmente, define un punto de entrada para la ejecución en la GPU. 
+
 ```cuda
 __global__ void vector_add(float *out, float *a, float *b, long int n) {
     for(long int i = 0; i < n; i++){
@@ -107,7 +112,13 @@ __global__ void vector_add(float *out, float *a, float *b, long int n) {
     }
 }
 ```
-    * invocación a función
+    * Invocación a función. Desde el programa principal, función ```main()```, debemos indicar cuando queremos iniciar la ejecución de la función kernel (vector_add) en la GPU. Debemos explicitar los argumentos de la función para que identifique de dónde debe leer los datos de entrada y dónde debe escribir los resultados, así como parámetros para configurar la ejecución del propio kernel. El lanzamiento o inicio del kernel es una orden o *command* que será enviado a una cola de comandos de la GPU. Allí, las ordenes deben esperar en orden FIFO (modo por defecto) a que la GPU pueda atenderlas.
+
+Las ordenes que enviamos a la GPU son asíncronas, en este caso, la invocación al kernel . Debemos entender que existe algo parecido a una *cola de comandos* donde las ordenes que envían los programas esperan a que la GPU pueda atenderlas. En el modo básico, esta cola se comporta como una FIFO. 
 ```cuda
     vector_add<<<1,1>>>(out, a, b, N);
 ```
+
+Si probamos esta versión del código, veremos que no funciona, la razón, la veremos a continuación. 
+ 
+3. Esta función trabaja con vectores de floats. Recordemos que host y device tienen espacios de direccionamiento distintos, con lo cual, se hace necesario reservar memoria en la GPU para pode utilizar los vectores ```a, b y c```. Los ```malloc()``` que hay actualmente en el código sólo reservan memoria en el espacio de memoria de la CPU. Para reservar memoria en la GPU utilizaremos ```cudaMalloc()```.
