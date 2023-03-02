@@ -99,7 +99,7 @@ int main(){
 Para realizar la conversión del código anterior a cuda, seguiremos los siguientes pasos:
 1. Copia de ese mismo fichero a uno con el mismo nombre y extensión ```.cu```
 2. Cambiamos la declaración de la función ```vector_add``` y la invocación desde main.
-  * Añadimos la palabra clave ```__global__``` delante de void
+    * Añadimos la palabra clave ```__global__``` delante de void
 ```cuda
 __global__ void vector_add(float *out, float *a, float *b, long int n) {
     for(long int i = 0; i < n; i++){
@@ -107,7 +107,7 @@ __global__ void vector_add(float *out, float *a, float *b, long int n) {
     }
 }
 ```
-  * invocación a función
+    * invocación a función
 ```cuda
     vector_add<<<1,1>>>(out, a, b, N);
 ```
