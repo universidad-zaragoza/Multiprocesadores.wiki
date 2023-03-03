@@ -119,3 +119,12 @@ __global__ void vector_add(float *out, float *a, float *b, long int n) {
 ```
  
 3. Esta función trabaja con vectores de floats. Recordemos que host y device tienen espacios de direccionamiento **distintos**, con lo cual, se hace necesario reservar memoria en la GPU para pode utilizar los vectores ```a, b y c```. Los ```malloc()``` que hay actualmente en el código sólo reservan memoria en el espacio de memoria de la CPU. Para reservar memoria en la GPU utilizaremos ```cudaMalloc()```.
+
+```cuda
+    float *d_a, *d_b, *d_out;
+    
+    cudaMalloc((void **) &d_a, sizeof(float)*N);
+    cudaMalloc((void **) &d_b, sizeof(float)*N);
+    cudaMalloc((void **) &d_out, sizeof(float)*N);
+```
+El primer parámetro de cudaMalloc es de salida, es decir, el runtime de CUDA devolverá un puntero a una estructura interna que identifica la región de memoria creada en la memoria del dispositivo. Por ese motivo ese primer argumento requiere una referencia a un puntero. Lo cual en lenguaje C se representa como un doble puntero ```(void **)```. El segundo parámetro de la función es el tamaño en bytes.
