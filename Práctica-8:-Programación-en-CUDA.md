@@ -207,7 +207,9 @@ Cada uno de los múltiples hilos que ejecuta la función kernel puede identifica
 * ```threadIdx.x``` contiene el índice del hilo dentro del bloque
 * ```blockDim.x``` contiene el número de hilos que hay dentro de cada bloque
 * ```blockIdx.x``` contiene el índice del bloque al que pertenece el hilo
-* ```gridDim.x``` contiene el tamaño total del problema
+* ```gridDim.x``` contiene el número de bloques en total
+
+La 
 
 
 
