@@ -209,7 +209,24 @@ Cada uno de los múltiples hilos que ejecuta la función kernel puede identifica
 * ```blockIdx.x``` contiene el índice del bloque al que pertenece el hilo
 * ```gridDim.x``` contiene el número de bloques en total
 
-La 
+La estrategia de paralelización para el problema va a consistir en crear un hilo por cada una de las componentes del los vectores, es decir, un total de ```N``` threads. Vamos a tomar seleccionar un tamaño de 512 hilos en cada uno de los bloques. Así pues, podemos utilizar la siguiente invocación para lanzar el kernel:
+```cuda
+    // Asumiremos que N es división entera de 512
+    int block_size = 512;
+    int grid_size = (N / block_size);
+    vector_add<<<grid_size,block_size>>>(d_out, d_a, d_b, N);
+``` 
+Por otro lado, en la función del kernel tenemos que calcular qué posición del vector debe calcular cada uno de los hilos creados. Una alternativa de código sería la siguiente:
+```cuda
+__global__ void vector_add(float *out, float *a, float *b, int n) {
+    int tid = blockIdx.x * blockDim.x + threadIdx.x;
+    
+    out[tid] = a[tid] + b[tid];
+}
+```
+
+Podéis explorar los valores de M y T en ```<<<M,T>>>```.
+
 
 
 
