@@ -181,4 +181,5 @@ La segunda opción es utilizar los eventos de cuda. Estos eventos pueden encolar
 
 *Tarea*. Comparar estos resultados con los obtenidos en el resto del versiones: secuencial y paralela.
 
-También hay otras herramientas a las que le podéis echar un vistazo como ```nvidia-smi```o ```ncu```.
+También hay otras herramientas a las que le podéis echar un vistazo como ```time```, ```nvidia-smi```o ```ncu```.
+
