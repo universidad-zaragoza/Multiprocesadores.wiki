@@ -67,7 +67,7 @@ En este apartado transformaremos un código escrito en secuencial para CPU que r
 Comenzaremos presentando el código secuencial ```vector_addition.c```:
 
 ```cuda
-#define N 10000000000
+#define N 1024*1024*1024
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -139,3 +139,31 @@ El primer parámetro de cudaMalloc es de salida, es decir, el runtime de CUDA de
 
 4. Mover datos entre los distintos espacios de direccionamiento. Los datos de entrada a la función kernel deben ser copiados a memoria del dispositivo acelerador antes de lanzar a ejecutar el kernel. Así mismo, antes de poder leer los resultados en el host thread, debe realizarse una copia de los resultados a un buffer visible por el host. Para realizar estas copias de información utilizaremos la función ```cudaMemcpy```.
 
+```cuda
+    // Copy source data from host to device
+    cudaerr = cudaMemcpy (d_a, a, sizeof(float)*N, cudaMemcpyHostToDevice);
+    cudaerr = cudaMemcpy (d_b, b, sizeof(float)*N, cudaMemcpyHostToDevice);
+
+    // Main function
+    vector_add<<<1,1>>>(d_out, d_a, d_b, N);
+
+    // Copy result data from device to host 
+    cudaerr = cudaMemcpy (out, d_out, sizeof(float)*N, cudaMemcpyDeviceToHost);
+```
+
+Para finalizar este apartado, mediremos el rendimiento del kernel ejecutado. Debemos recordar que el lanzamiento del kernel es una tarea asíncrona, y por lo tanto, debemos asegurar que el kernel ha terminado de ejecutarse para poder medir el tiempo que realmente ha requerido el kernel para ejecutarse. La primera alternativa es la siguiente:
+
+```cuda
+    cudaDeviceSynchronize();  // Con esto detenemos la ejecución del host thread hasta que se procese el
+                              // ultimo comando. Por si acaso hubiese comandos pendientes en la cola.
+    t1 = myCPUTimer();
+    vector_add<<<1,1>>>(d_out, d_a, d_b, N);
+    cudaDeviceSynchronize();  // Con esto detenemos la ejecución del host thread hasta que se procese el
+                              // ultimo comando
+    t2 = myCPUTimer();
+```
+
+La segunda opción es utilizar los eventos de cuda
+
+
+También hay otras herramientas a las que le podéis echar un vistazo como ```nvidia-smi```o ```ncu```.
