@@ -199,7 +199,16 @@ __global__ void vector_add(float *out, float *a, float *b, long int n) {
     }
 }
 ```
-Esto quiere decir que, hasta ahora, no se ha estado ejecutando un sólo hilo que se ha encargado de ejecutar todo el trabajo.
+Esto quiere decir que, hasta ahora, se ha estado ejecutando un sólo hilo que se ha encargado de ejecutar todo el trabajo.
 
-Este parámetro de invocación ```<<<M,T>>>```
+La estrategia de paralelización en CUDA consiste en crear un conjunto de threads (muchos) y que cada uno de ellos ejecute la misma función kernel. En el caso anterior, ```<<<1,1>>>```, sólo se crea un hilo en la GPU que se encarga de ejecutar todo el trabajo del bucle. Este parámetro de invocación ```<<<M,T>>>``` ayuda a estructurar la cantidad masiva de threads que se crean por el runtime de CUDA. El parámetro M indica en cuantos paquetes de threads se van a crear, por otro lado, el parámetro T indica cuantos threads hay en cada uno de esos paquetes. Así pues, el total de threads planificados es MxT.
+
+Cada uno de los múltiples hilos que ejecuta la función kernel puede identificarse para adaptar la ejecución de cada hilo a una región del espacio de trabajo que requiere el problema. Las variables que podemos utilizar dentro del kernel para idientifir cada hilo son los siguientes:
+* ```threadIdx.x``` contiene el índice del hilo dentro del bloque
+* ```blockDim.x``` contiene el número de hilos que hay dentro de cada bloque
+* ```blockIdx.x``` contiene el índice del bloque al que pertenece el hilo
+* ```gridDim.x``` contiene el tamaño total del problema
+
+
+
 
