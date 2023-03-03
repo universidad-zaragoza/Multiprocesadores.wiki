@@ -227,6 +227,10 @@ __global__ void vector_add(float *out, float *a, float *b, int n) {
 
 Podéis explorar los valores de M y T en ```<<<M,T>>>```.
 
+# Ejercicio
+
+Implementar ... 
+
 
 
 
