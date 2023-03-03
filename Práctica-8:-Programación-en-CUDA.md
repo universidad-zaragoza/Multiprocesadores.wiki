@@ -117,7 +117,9 @@ __global__ void vector_add(float *out, float *a, float *b, long int n) {
 ```cuda
     vector_add<<<1,1>>>(out, a, b, N);
 ```
- 
+
+## Segundo Paso: Espacio de memoria en la GPU y transferencias de datos entre el Host y Device 
+
 3. Esta función trabaja con vectores de floats. Recordemos que host y device tienen espacios de direccionamiento **distintos** [^1], con lo cual, se hace necesario reservar memoria en la GPU para pode utilizar los vectores ```a, b y c```. Los ```malloc()``` que hay actualmente en el código sólo reservan memoria en el espacio de memoria de la CPU. Para reservar memoria en la GPU utilizaremos ```cudaMalloc()```.
 
 [^1]: En el caso de aceleradores discretos, a través de bus PCIe, los módulos de memoria son físicamente independientes. Por el contrario, en aceleradores integrados en el mismo chip, los módulos de memoria son compartidos pero utilizan espacios de direccionamiento distintos.
@@ -182,4 +184,22 @@ La segunda opción es utilizar los eventos de cuda. Estos eventos pueden encolar
 *Tarea*. Comparar estos resultados con los obtenidos en el resto del versiones: secuencial y paralela.
 
 También hay otras herramientas a las que le podéis echar un vistazo como ```time```, ```nvidia-smi```o ```ncu```.
+
+## Tercer paso: Paralelizar el código en la GPU
+
+Si nos fijamos en el lanzamiento que hace el host del kernel: 
+```cuda
+    vector_add<<<1,1>>>(d_out, d_a, d_b, N);
+```
+Se puede ver que los argumentos que planifican la creación de hilos es: ```<<<1,1>>>```. Esto quiere decir que únicamente se creará un hilo, es decir, sólo habrá un hilo ejecutando el código de la función kernel:
+```cuda
+__global__ void vector_add(float *out, float *a, float *b, long int n) {
+    for(long int i = 0; i < n; i++){
+        out[i] = a[i] + b[i];
+    }
+}
+```
+Esto quiere decir que, hasta ahora, no se ha estado ejecutando un sólo hilo que se ha encargado de ejecutar todo el trabajo.
+
+Este parámetro de invocación ```<<<M,T>>>```
 
