@@ -118,7 +118,8 @@ __global__ void vector_add(float *out, float *a, float *b, long int n) {
     vector_add<<<1,1>>>(out, a, b, N);
 ```
  
-3. Esta función trabaja con vectores de floats. Recordemos que host y device tienen espacios de direccionamiento **distintos**[^1], con lo cual, se hace necesario reservar memoria en la GPU para pode utilizar los vectores ```a, b y c```. Los ```malloc()``` que hay actualmente en el código sólo reservan memoria en el espacio de memoria de la CPU. Para reservar memoria en la GPU utilizaremos ```cudaMalloc()```.
+3. Esta función trabaja con vectores de floats. Recordemos que host y device tienen espacios de direccionamiento **distintos** [^1], con lo cual, se hace necesario reservar memoria en la GPU para pode utilizar los vectores ```a, b y c```. Los ```malloc()``` que hay actualmente en el código sólo reservan memoria en el espacio de memoria de la CPU. Para reservar memoria en la GPU utilizaremos ```cudaMalloc()```.
+
 [^1]: En el caso de aceleradores discretos, a través de bus PCIe, los módulos de memoria son físicamente independientes. Por el contrario, en aceleradores integrados en el mismo chip, los módulos de memoria son compartidos pero utilizan espacios de direccionamiento distintos.
 
 ```cuda
