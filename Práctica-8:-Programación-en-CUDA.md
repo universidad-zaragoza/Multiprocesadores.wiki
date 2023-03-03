@@ -163,7 +163,21 @@ Para finalizar este apartado, mediremos el rendimiento del kernel ejecutado. Deb
     t2 = myCPUTimer();
 ```
 
-La segunda opción es utilizar los eventos de cuda
+La segunda opción es utilizar los eventos de cuda. Estos eventos pueden encolarse en la cola de comandos, y cada vez que uno alcanza la cabeza de la cola se le agrega al evento el una marca temporal. Un posible código sería el siguiente:
+
+```cuda
+cudaEvent_t start, stop;
+cudaEventCreate(&start);
+cudaEventCreate(&stop);
+
+cudaEventRecord(start);
+saxpy<<<(N+255)/256, 256>>>(N, 2.0f, d_x, d_y);
+cudaEventRecord(stop);
+
+cudaEventSynchronize(stop);
+float milliseconds = 0;
+cudaEventElapsedTime(&milliseconds, start, stop);
+```
 
 
 También hay otras herramientas a las que le podéis echar un vistazo como ```nvidia-smi```o ```ncu```.
