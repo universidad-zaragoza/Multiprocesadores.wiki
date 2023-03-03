@@ -128,7 +128,13 @@ __global__ void vector_add(float *out, float *a, float *b, long int n) {
     cudaMalloc((void **) &d_a, sizeof(float)*N);
     cudaMalloc((void **) &d_b, sizeof(float)*N);
     cudaMalloc((void **) &d_out, sizeof(float)*N);
+
+    . . .
+
+    cudaFree(d_a);
+    cudaFree(d_b);
+    cudaFree(d_out);
 ```
 El primer parámetro de cudaMalloc es de salida, es decir, el runtime de CUDA devolverá un puntero a una estructura interna que identifica la región de memoria creada en la memoria del dispositivo. Por ese motivo ese primer argumento requiere una referencia a un puntero. Lo cual en lenguaje C se representa como un doble puntero ```(void **)```. El segundo parámetro de la función es el tamaño en bytes.
 
-4. Mover datos entre los distintos espacios de direccionamiento 
+4. Mover datos entre los distintos espacios de direccionamiento. Los datos de entrada a la función kernel deben ser copiados a memoria del dispoasitivo acelrador antes de lanzar a ejecutar el kernel. Así mismo, antes de poder leer los resultados en el host thread, debe realizarse una copia de los resultados a un buffer visible por el host. Para realizar estas copias de información utilizaremos la función ```cudaMemcpy```.
