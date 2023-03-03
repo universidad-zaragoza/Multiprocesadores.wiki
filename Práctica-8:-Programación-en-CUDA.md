@@ -166,18 +166,19 @@ Para finalizar este apartado, mediremos el rendimiento del kernel ejecutado. Deb
 La segunda opción es utilizar los eventos de cuda. Estos eventos pueden encolarse en la cola de comandos, y cada vez que uno alcanza la cabeza de la cola se le agrega al evento el una marca temporal. Un posible código sería el siguiente:
 
 ```cuda
-cudaEvent_t start, stop;
-cudaEventCreate(&start);
-cudaEventCreate(&stop);
+    cudaEvent_t start, stop;
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
 
-cudaEventRecord(start);
-saxpy<<<(N+255)/256, 256>>>(N, 2.0f, d_x, d_y);
-cudaEventRecord(stop);
+    cudaEventRecord(start);
+    vector_add<<<1,1>>>(d_out, d_a, d_b, N);
+    cudaEventRecord(stop);
 
-cudaEventSynchronize(stop);
-float milliseconds = 0;
-cudaEventElapsedTime(&milliseconds, start, stop);
+    cudaEventSynchronize(stop);
+    float milliseconds = 0;
+    cudaEventElapsedTime(&milliseconds, start, stop);
 ```
 
+*Tarea*. Comparar estos resultados con los obtenidos en el resto del versiones: secuencial y paralela.
 
 También hay otras herramientas a las que le podéis echar un vistazo como ```nvidia-smi```o ```ncu```.
